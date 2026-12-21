@@ -4,4 +4,10 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:3100:3000"   # only reachable from the VPS itself; a web proxy adds HTTPS
+      - "127.0.0.1:3100:3000"   # local check on the VPS only
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.hbi-hub.entrypoints=websecure
+      - traefik.http.routers.hbi-hub.rule=Host(`hub.srv1496218.hstgr.cloud`)
+      - traefik.http.routers.hbi-hub.tls.certresolver=letsencrypt
+      - traefik.http.services.hbi-hub.loadbalancer.server.port=3000

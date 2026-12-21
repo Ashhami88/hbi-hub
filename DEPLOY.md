@@ -29,6 +29,9 @@ curl -I http://127.0.0.1:3100/login
 ```
 You should see `HTTP/1.1 200 OK`. The app is now running on the VPS at port 3100. Step 5 (HTTPS web address) depends on the output from step 1.
 
+## Public address (Traefik)
+The compose file carries Traefik labels for `https://hub.srv1496218.hstgr.cloud` (same pattern as hbi-chat). Run `docker compose up -d` after pulling to apply.
+
 ## Update later
 ```
 cd ~/hbi-hub && git pull && docker compose up -d --build
