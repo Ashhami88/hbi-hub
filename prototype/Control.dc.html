@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HBI control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+.theme{--c000000:#000000;--cFFFFFF:#FFFFFF;--c050505:#050505;--c0A0A0A:#0A0A0A;--c0D0D0D:#0D0D0D;--c111111:#111111;--c141414:#141414;--c181818:#181818;--c1C1C1C:#1C1C1C;--c1F1F1F:#1F1F1F;--c202020:#202020;--c242424:#242424;--c262626:#262626;--c2A2A2A:#2A2A2A;--c2E2E2E:#2E2E2E;--c404040:#404040;--c555555:#555555;--c8A8A8A:#8A8A8A;--cA3A3A3:#A3A3A3;--cD4D4D4:#D4D4D4;--c7DD3FC:#7DD3FC;--c4ADE80:#4ADE80;--c052E16:#052E16;--c166534:#166534;}
+.theme.light{--c000000:#FFFFFF;--cFFFFFF:#111111;--c050505:#FAFAFA;--c0A0A0A:#F4F4F5;--c0D0D0D:#F4F4F5;--c111111:#EEEEF0;--c141414:#EEEEF0;--c181818:#E4E4E7;--c1C1C1C:#E4E4E7;--c1F1F1F:#E4E4E7;--c202020:#E4E4E7;--c242424:#E4E4E7;--c262626:#E4E4E7;--c2A2A2A:#D4D4D8;--c2E2E2E:#D4D4D8;--c404040:#A1A1AA;--c555555:#A1A1AA;--c8A8A8A:#63636B;--cA3A3A3:#52525B;--cD4D4D4:#27272A;--c7DD3FC:#0369A1;--c4ADE80:#15803D;--c052E16:#DCFCE7;--c166534:#86EFAC;}
+body{margin:0;background:#000000}button{font-family:inherit;cursor:pointer}</style>
+</helmet>
+<div class="theme {{ themeClass }}" style="width: 390px; height: 844px; box-sizing: border-box; background: var(--c000000); color: var(--cFFFFFF); font-family: Inter, system-ui, sans-serif; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><div style="display: flex; align-items: center; gap: 10px"><svg role="img" aria-label="HBI logo" width="128" height="128" viewBox="0 0 120 120" style="flex-shrink: 0"><rect x="12" y="12" width="96" height="96" rx="24" style="fill: var(--cFFFFFF)"/><path d="M34 90 V52 L60 30 L86 52 V90" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--c000000)"/><circle cx="60" cy="62" r="9" style="fill: var(--c7DD3FC)"/><path d="M55 66 H65 L68 84 H52 Z" style="fill: var(--c7DD3FC)"/></svg><div style="display: flex; flex-direction: column; gap: 1px"><h1 style="margin: 0; font-size: 18px; font-weight: 800">HBI Hub</h1><span style="font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--cA3A3A3)">CONTROL</span></div></div><button type="button" onClick="{{ flipTheme }}" style="height: 32px; border-radius: 999px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-size: 12px; font-weight: 700; padding: 0 12px; white-space: nowrap">{{ themeLabel }}</button></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="5"><button type="button" onClick="{{ v.pick }}" style="height: 40px; border-radius: 999px; border: 1px solid {{ v.bd }}; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 11px; font-weight: 700; padding: 0">{{ v.label }}</button></sc-for>
+</div>
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 22px; font-weight: 800">Welcome back, Ash</span><span style="font-size: 13px; color: var(--cA3A3A3)">{{ needLine }}</span></div>
+<div style="position: relative; height: 190px; flex-shrink: 0; border-radius: 22px; background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); overflow: hidden"><div style="position: absolute; left: 0px; top: 64px; width: 350px; height: 10px; background: var(--c1C1C1C); border-radius: 9px"></div><div style="position: absolute; left: 0px; top: 130px; width: 350px; height: 8px; background: var(--c1C1C1C); border-radius: 9px"></div><div style="position: absolute; left: 96px; top: 0px; width: 10px; height: 190px; background: var(--c1C1C1C); border-radius: 9px"></div><div style="position: absolute; left: 214px; top: 0px; width: 8px; height: 190px; background: var(--c1C1C1C); border-radius: 9px"></div>
+<sc-for list="{{ pins }}" as="p" hint-placeholder-count="4"><button type="button" aria-label="{{ p.name }}" onClick="{{ p.pick }}" style="position: absolute; left: {{ p.x }}; top: {{ p.y }}; width: 34px; height: 34px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="width: 14px; height: 14px; border-radius: 999px; background: {{ p.color }}; box-shadow: {{ p.shadow }}"></span></button></sc-for>
+</div>
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{ pinName }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ pinLine }}</span></div><span style="font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: {{ pinColor }}; color: #000000; white-space: nowrap">{{ pinStatus }}</span></div><button type="button" onClick="{{ openJobs }}" style="height: 40px; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c000000); color: var(--cFFFFFF); font-size: 13px; font-weight: 700">See all jobs</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800; color: var(--c4ADE80)">96%</span><span style="font-size: 11px; font-weight: 600; color: var(--cA3A3A3)">Rent paid</span></div>
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800; color: var(--c7DD3FC)">4.8</span><span style="font-size: 11px; font-weight: 600; color: var(--cA3A3A3)">Avg rating</span></div>
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800; color: #F59E0B">{{ lateCount }}</span><span style="font-size: 11px; font-weight: 600; color: var(--cA3A3A3)">Late</span></div>
+</div>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--cA3A3A3)">NEEDS YOU</span>
+<sc-if value="{{ allClear }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: var(--c4ADE80)">All clear. Nothing needs you right now.</span></sc-if>
+<sc-for list="{{ needs }}" as="n" hint-placeholder-count="3"><div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; flex-shrink: 0"><div style="width: 5px; align-self: stretch; border-radius: 9px; background: {{ n.edge }}"></div><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{ n.title }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ n.price }}</span></div><button type="button" onClick="{{ n.act }}" style="height: 36px; border-radius: 999px; border: 0; background: var(--c7DD3FC); color: #000000; font-size: 12px; font-weight: 800; padding: 0 14px; white-space: nowrap">{{ n.label }}</button></div></sc-for>
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 700; color: var(--cA3A3A3)">Jobs completed, last 7 days</span><div style="display: flex; align-items: flex-end; gap: 6px; height: 50px"><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 18px"></div><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 26px"></div><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 22px"></div><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 34px"></div><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 30px"></div><div style="flex: 1; border-radius: 4px; background: var(--c2A2A2A); height: 40px"></div><div style="flex: 1; border-radius: 4px; background: var(--c7DD3FC); height: 46px"></div></div></div>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--cA3A3A3)">HAPPENING NOW</span>
+<sc-for list="{{ feed }}" as="f2" hint-placeholder-count="3"><div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; flex-shrink: 0"><div style="width: 5px; align-self: stretch; border-radius: 9px; background: {{ f2.edge }}"></div><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{ f2.title }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ f2.sub }}</span></div><span style="font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{ f2.chipBg }}; color: #000000">{{ f2.chip }}</span></div></sc-for>
+</sc-if>
+<sc-if value="{{ isJobs }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{ f.pick }}" style="border-radius: 14px; border: 1px solid {{ f.bd }}; background: var(--c0D0D0D); color: var(--cFFFFFF); padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 800">{{ f.count }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ f.label }}</span></button></sc-for>
+</div>
+<sc-for list="{{ jobs }}" as="j" hint-placeholder-count="4">
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span style="font-size: 15px; font-weight: 700">{{ j.title }}</span><span style="font-size: 16px; font-weight: 800">{{ j.price }}</span></div>
+<span style="font-size: 13px; color: var(--cA3A3A3); line-height: 1.45">{{ j.note }}</span>
+<sc-if value="{{ j.open }}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" onClick="{{ j.primary }}" style="height: 48px; border-radius: 12px; border: 0; background: var(--cFFFFFF); color: var(--c000000); font-size: 15px; font-weight: 800">{{ j.a }}</button><button type="button" onClick="{{ j.secondary }}" style="height: 48px; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c000000); color: var(--cFFFFFF); font-size: 14px; font-weight: 700">{{ j.b }}</button></div></sc-if>
+<sc-if value="{{ j.done }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 700; color: var(--c4ADE80); line-height: 1.45">{{ j.result }}</span></sc-if>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{ isSend }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; font-weight: 700">What are you sending?</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ types }}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{ t.pick }}" style="height: 44px; border-radius: 12px; border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 13px; font-weight: 700">{{ t.label }}</button></sc-for></div>
+<span style="font-size: 13px; font-weight: 700">Who gets it?</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ audiences }}" as="a" hint-placeholder-count="3"><button type="button" onClick="{{ a.pick }}" style="height: 44px; border-radius: 12px; border: 1px solid {{ a.bd }}; background: {{ a.bg }}; color: {{ a.fg }}; font-size: 13px; font-weight: 700">{{ a.label }}</button></sc-for></div>
+<span style="font-size: 12px; color: var(--cA3A3A3)">Announcements to everyone also show on each resident's home screen.</span>
+<label for="u-title" style="font-size: 13px; font-weight: 700">Title</label>
+<input id="u-title" type="text" value="{{ title }}" onInput="{{ typeTitle }}" style="height: 46px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px">
+<label for="u-body" style="font-size: 13px; font-weight: 700">Message</label>
+<textarea id="u-body" rows="3" style="flex-shrink: 0; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 14px; padding: 12px; resize: none"></textarea>
+<button type="button" onClick="{{ sendUpdate }}" style="height: 52px; flex-shrink: 0; border-radius: 14px; border: 0; background: var(--cFFFFFF); color: var(--c000000); font-size: 16px; font-weight: 800; opacity: {{ sendOpacity }}">Send</button>
+<span style="font-size: 13px; font-weight: 700">Sent</span>
+<sc-for list="{{ sentList }}" as="m" hint-placeholder-count="2"><div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">{{ m.title }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ m.meta }}</span></div></sc-for>
+</sc-if>
+<sc-if value="{{ isTeam }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 17px; font-weight: 800">Add a team member</span>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="t-name" style="font-size: 13px; font-weight: 700">Full name</label><input id="t-name" type="text" value="{{ tName }}" onInput="{{ typeTName }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="t-email" style="font-size: 13px; font-weight: 700">Email</label><input id="t-email" type="email" value="{{ tEmail }}" onInput="{{ typeTEmail }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<span style="font-size: 13px; font-weight: 700">Role</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0"><sc-for list="{{ teamRoles }}" as="tr" hint-placeholder-count="4"><button type="button" onClick="{{ tr.pick }}" style="height: 44px; border-radius: 12px; border: 1px solid {{ tr.bd }}; background: {{ tr.bg }}; color: {{ tr.fg }}; font-size: 13px; font-weight: 700">{{ tr.label }}</button></sc-for></div>
+<div style="background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0"><span style="font-size: 14px; font-weight: 800">{{ roleName }}</span><span style="font-size: 12px; color: var(--cA3A3A3); line-height: 1.4">{{ roleBlurb }}</span>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--c4ADE80)">CAN SEE</span>
+<sc-for list="{{ canList }}" as="cn" hint-placeholder-count="4"><span style="font-size: 13px; font-weight: 600">+ {{ cn.t }}</span></sc-for>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #F59E0B">CANNOT SEE</span>
+<sc-for list="{{ cantList }}" as="ct" hint-placeholder-count="3"><span style="font-size: 13px; font-weight: 600; color: var(--cA3A3A3)">- {{ ct.t }}</span></sc-for></div>
+<button type="button" onClick="{{ inviteTeam }}" style="height: 52px; flex-shrink: 0; border-radius: 14px; border: 0; background: var(--cFFFFFF); color: var(--c000000); font-size: 16px; font-weight: 800; opacity: {{ teamOpacity }}">Send invite</button>
+<span style="font-size: 12px; color: var(--cA3A3A3)">{{ teamNote }}</span>
+<span style="font-size: 13px; font-weight: 700">Your team</span>
+<sc-for list="{{ teamList }}" as="tm" hint-placeholder-count="3"><div style="flex-shrink: 0; background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 700">{{ tm.name }}</span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ tm.role }}</span></div><span style="font-size: 12px; font-weight: 800; color: {{ tm.color }}; white-space: nowrap">{{ tm.status }}</span></div></sc-for>
+</sc-if>
+<sc-if value="{{ isRes }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 17px; font-weight: 800">Add a resident</span>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="r-name" style="font-size: 13px; font-weight: 700">Full name</label><input id="r-name" type="text" value="{{ rName }}" onInput="{{ typeName }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="r-email" style="font-size: 13px; font-weight: 700">Email</label><input id="r-email" type="email" value="{{ rEmail }}" onInput="{{ typeEmail }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="r-unit" style="font-size: 13px; font-weight: 700">Property and unit</label><input id="r-unit" type="text" value="{{ rUnit }}" onInput="{{ typeUnit }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="r-rent" style="font-size: 13px; font-weight: 700">Monthly rent</label><input id="r-rent" type="text" value="{{ rRent }}" onInput="{{ typeRent }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; min-width: 0"><label for="r-due" style="font-size: 13px; font-weight: 700">Due day</label><input id="r-due" type="text" value="{{ rDue }}" onInput="{{ typeDue }}" style="height: 46px; flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--c2A2A2A); background: var(--c0D0D0D); color: var(--cFFFFFF); font-family: inherit; font-size: 15px; padding: 0 12px"></div>
+</div>
+<button type="button" onClick="{{ invite }}" style="height: 52px; flex-shrink: 0; border-radius: 14px; border: 0; background: var(--cFFFFFF); color: var(--c000000); font-size: 16px; font-weight: 800; opacity: {{ inviteOpacity }}">Send invite</button>
+<span style="font-size: 12px; color: var(--cA3A3A3)">{{ inviteNote }}</span>
+<span style="font-size: 13px; font-weight: 700">Residents</span>
+<sc-for list="{{ people }}" as="r" hint-placeholder-count="3"><div style="flex-shrink: 0; background: var(--c0D0D0D); border: 1px solid var(--c2A2A2A); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between; gap: 10px"><span style="font-size: 15px; font-weight: 700">{{ r.name }}</span><span style="font-size: 12px; font-weight: 700; white-space: nowrap; color: {{ r.color }}">{{ r.status }}</span></span><span style="font-size: 12px; color: var(--cA3A3A3)">{{ r.meta }}</span><sc-if value="{{ r.canResend }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.resend }}" style="height: 44px; border-radius: 12px; border: 1px solid var(--c7DD3FC); background: transparent; color: var(--cFFFFFF); font-size: 14px; font-weight: 700">{{ r.resendLabel }}</button></sc-if></div></sc-for>
+</sc-if>
+<span style="font-size: 12px; color: var(--cA3A3A3)">Sample data.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: '', done: {}, view: 'today', pin: 'elm', tName: '', tEmail: '', tRole: 'Operations', tAdded: [], tInvited: '', type: 'Notice', audience: 'All', title: '', sent: [], rName: '', rEmail: '', rUnit: '', rRent: '', rDue: '', added: [], resent: {}, invited: '' }; }
+  renderVals() {
+    const light = this.state.theme === 'light';
+    return { ...this.screenVals(), themeClass: light ? 'light' : '', themeLabel: light ? 'Dark mode' : 'Light mode', flipTheme: () => this.setState({ theme: light ? 'dark' : 'light' }) };
+  }
+  screenVals() {
+    const s = this.state;
+    const data = [
+      { id: 'd', kind: 'dispute', title: 'Dispute: kitchen faucet', price: '$145', note: 'Owner says not fixed. Photo attached. Pro had one fix visit.', a: 'Pay the pro', b: 'Refund owner', ra: 'Payment released to the pro.', rb: 'Owner refunded.' },
+      { id: 'l', kind: 'late', title: 'Late: front door', price: '$90', note: 'Pro is 40 min past the window.', a: 'Reassign', b: 'Call pro', ra: 'Sent back out to the network.', rb: 'Call logged.' },
+      { id: 'w', kind: 'wait', title: 'Bathroom fan', price: '$110', note: 'Waiting on owner approval for 6 hr.', a: 'Remind owner', b: 'Cancel job', ra: 'Reminder queued.', rb: 'Job canceled.' },
+      { id: 'r', kind: 'review', title: 'Bathroom drain', price: '$85', note: 'Owner review, 47 hr left. Pays automatically after that.', a: 'View photos', b: 'Hold payment', ra: 'Photos opened.', rb: 'Payment on hold.' }
+    ];
+    const act = (j, key) => () => this.setState({ done: { ...s.done, [j.id]: j[key] } });
+    const chip = (key, value, label) => { const on = s[key] === value; return { label, bd: on ? 'var(--c7DD3FC)' : 'var(--c2A2A2A)', bg: on ? 'var(--cFFFFFF)' : 'var(--c0D0D0D)', fg: on ? 'var(--c000000)' : 'var(--cFFFFFF)', pick: () => this.setState({ [key]: value }) }; };
+    const older = [{ title: 'Pet addendum', meta: 'Form · One unit · waiting on signature' }, { title: 'Holiday trash pickup', meta: 'Announcement · All residents · seen by 3 of 4' }];
+    return {
+      views: [chip('view', 'today', 'Today'), chip('view', 'jobs', 'Jobs'), chip('view', 'send', 'Updates'), chip('view', 'res', 'Residents'), chip('view', 'team', 'Team')],
+      isRes: s.view === 'res',
+      ...(() => {
+        const type = (k) => (e) => this.setState({ [k]: e.target.value, invited: '' });
+        const ready = !!(s.rName.trim() && /^\S+@\S+\.\S+$/.test(s.rEmail.trim()) && s.rUnit.trim());
+        const base = [
+          { name: 'Sample Resident A', unit: 'Oak Ave \u00b7 Unit B', status: 'Setup done' },
+          { name: 'Sample Resident B', unit: 'Oak Ave \u00b7 Unit A', status: 'Signed up' },
+          { name: 'Sample Resident C', unit: 'Elm St', status: 'Invited' }
+        ];
+        const color = { 'Setup done': 'var(--c4ADE80)', 'Signed up': 'var(--c7DD3FC)', Invited: 'var(--cA3A3A3)' };
+        return {
+          rName: s.rName, rEmail: s.rEmail, rUnit: s.rUnit, rRent: s.rRent, rDue: s.rDue,
+          typeName: type('rName'), typeEmail: type('rEmail'), typeUnit: type('rUnit'), typeRent: type('rRent'), typeDue: type('rDue'),
+          inviteOpacity: ready ? '1' : '0.45',
+          inviteNote: s.invited ? 'Added ' + s.invited + ' as Invited. Design only: no email is sent.' : 'Needs a name, email and unit.',
+          invite: () => { if (ready) this.setState({ added: [{ name: s.rName.trim(), unit: s.rUnit.trim(), status: 'Invited', rent: s.rRent.trim(), due: s.rDue.trim() }, ...s.added], invited: s.rName.trim(), rName: '', rEmail: '', rUnit: '', rRent: '', rDue: '' }); },
+          people: [...s.added, ...base].map((r) => ({ ...r, color: color[r.status], canResend: r.status === 'Invited', meta: r.unit + (r.rent ? ' \u00b7 $' + r.rent.replace(/^\$/, '') : '') + (r.due ? ' \u00b7 due day ' + r.due : '') + (r.status === 'Invited' ? ' \u00b7 not opened yet' : ''), resendLabel: s.resent[r.name] ? 'Invite resent (sample)' : 'Resend invite', resend: () => this.setState({ resent: { ...s.resent, [r.name]: true } }) }))
+        };
+      })(),
+      ...(() => {
+        const open = data.filter((j) => !s.done[j.id]);
+        const done = data.filter((j) => s.done[j.id]);
+        const sh = (c, on) => on ? '0 0 0 8px ' + c + '44' : '0 0 0 4px ' + c + '22';
+        const G = '#22C55E', B = '#7DD3FC', A = '#F59E0B';
+        const props = [
+          { id: 'oak', name: 'Oak Ave duplex', x: 62, y: 38, c: G, line: '2 units \u00b7 rent paid or processing', st: 'On track' },
+          { id: 'elm', name: 'Elm St rowhome', x: 232, y: 30, c: A, line: '1 unit \u00b7 rent is 3 days late', st: 'Late 3 days' },
+          { id: 'cedar', name: 'Cedar Ln', x: 118, y: 124, c: G, line: '3 units \u00b7 all rent paid', st: 'On track' },
+          { id: 'maple', name: 'Maple Ct', x: 262, y: 116, c: B, line: '1 unit \u00b7 a pro is on the way', st: 'Job live' }
+        ];
+        const cur = props.find((p) => p.id === s.pin) || props[1];
+        const edge = { dispute: '#EF4444', late: A, wait: B, review: B };
+        const lateOpen = open.filter((j) => j.kind === 'late').length;
+        return {
+          isToday: s.view === 'today',
+          needLine: open.length === 0 ? 'All clear today' : open.length + (open.length === 1 ? ' thing needs' : ' things need') + ' you today',
+          pins: props.map((p) => ({ name: p.name, x: p.x + 'px', y: p.y + 'px', color: p.c, shadow: sh(p.c, p.id === cur.id), pick: () => this.setState({ pin: p.id }) })),
+          pinName: cur.name, pinLine: cur.line, pinStatus: cur.st, pinColor: cur.c,
+          openJobs: () => this.setState({ view: 'jobs' }),
+          lateCount: String(lateOpen),
+          allClear: open.length === 0,
+          needs: open.slice(0, 3).map((j) => ({ title: j.title, price: j.price, edge: edge[j.kind] || B, label: j.a, act: act(j, 'ra') })),
+          feed: [
+            ...done.map((j) => ({ title: j.title.replace(/^[^:]*: /, ''), sub: s.done[j.id], chip: 'Done', chipBg: B, edge: B })),
+            { title: 'Sam R. is 4 min away', sub: 'Bathroom fan \u00b7 Maple Ct', chip: 'Live', chipBg: G, edge: G },
+            { title: 'Owner approved payment', sub: 'Gutter repair \u00b7 $240', chip: 'Done', chipBg: B, edge: B }
+          ]
+        };
+      })(),
+      ...(() => {
+        const roles = {
+          Admin: { blurb: 'Runs HBI. Full access.', can: ['Everything', 'Payouts, fees and settings', 'Adding and removing team members'], cant: [] },
+          Operations: { blurb: 'Dispatches jobs and chases late ones.', can: ['Jobs, disputes and late work', 'The property map', 'Residents and invites'], cant: ['Payouts and HBI fees', 'Settings and team'] },
+          Leasing: { blurb: 'Handles residents and showings.', can: ['Residents and invites', 'Announcements and notices', 'Showing schedules'], cant: ['Any money screens', 'Job disputes'] },
+          Bookkeeper: { blurb: 'Keeps the books. Money only.', can: ['Rent collected and late', 'Owner payouts and statements', 'HBI fees'], cant: ['Resident details', 'Jobs and disputes'] }
+        };
+        const r = roles[s.tRole] || roles.Operations;
+        const ready = !!(s.tName.trim() && /^\S+@\S+\.\S+$/.test(s.tEmail.trim()));
+        const base = [
+          { name: 'Ash (you)', role: 'Admin', status: 'Active' },
+          { name: 'Sample Coordinator', role: 'Operations', status: 'Active' },
+          { name: 'Sample Bookkeeper', role: 'Bookkeeper', status: 'Invited' }
+        ];
+        const col = { Active: 'var(--c4ADE80)', Invited: 'var(--cA3A3A3)' };
+        return {
+          isTeam: s.view === 'team',
+          tName: s.tName, tEmail: s.tEmail,
+          typeTName: (e) => this.setState({ tName: e.target.value, tInvited: '' }),
+          typeTEmail: (e) => this.setState({ tEmail: e.target.value, tInvited: '' }),
+          teamRoles: Object.keys(roles).map((k) => chip('tRole', k, k)),
+          roleName: s.tRole, roleBlurb: r.blurb,
+          canList: r.can.map((t) => ({ t })),
+          cantList: r.cant.length ? r.cant.map((t) => ({ t })) : [{ t: 'Nothing is hidden' }],
+          teamOpacity: ready ? '1' : '0.45',
+          teamNote: s.tInvited ? 'Added ' + s.tInvited + ' as Invited. Design only: no email is sent.' : 'Needs a name and a valid email.',
+          inviteTeam: () => { if (ready) this.setState({ tAdded: [{ name: s.tName.trim(), role: s.tRole, status: 'Invited' }, ...s.tAdded], tInvited: s.tName.trim(), tName: '', tEmail: '' }); },
+          teamList: [...s.tAdded, ...base].map((m) => ({ ...m, color: col[m.status] }))
+        };
+      })(),
+      isJobs: s.view === 'jobs', isSend: s.view === 'send',
+      types: ['Announcement', 'Notice', 'Form'].map((x) => chip('type', x, x === 'Form' ? 'Sign form' : x)),
+      audiences: [chip('audience', 'All', 'Everyone'), chip('audience', 'Building', 'Building'), chip('audience', 'Unit', 'One unit')],
+      title: s.title, typeTitle: (e) => this.setState({ title: e.target.value }),
+      sendOpacity: s.title.trim() ? '1' : '0.45',
+      sendUpdate: () => { if (s.title.trim()) this.setState({ title: '', sent: [{ title: s.title.trim(), meta: (s.type === 'Form' ? 'Form' : s.type) + ' · ' + { All: 'All residents', Building: 'Building', Unit: 'One unit' }[s.audience] + ' · just sent' }, ...s.sent] }); },
+      sentList: [...s.sent, ...older],
+      filters: [['wait', 'Waiting on owner'], ['review', 'In 48 hr review'], ['dispute', 'Disputes'], ['late', 'Late']].map(([k, label]) => ({ label, count: data.filter((j) => j.kind === k).length, bd: s.filter === k ? 'var(--c7DD3FC)' : 'var(--c2A2A2A)', pick: () => this.setState({ filter: s.filter === k ? '' : k }) })),
+      jobs: data.filter((j) => !s.filter || j.kind === s.filter).map((j) => ({ ...j, open: !s.done[j.id], done: !!s.done[j.id], result: s.done[j.id], primary: act(j, 'ra'), secondary: act(j, 'rb') }))
+    };
+  }
+}
+</script>
+</body>
+</html>
