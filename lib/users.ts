@@ -1,12 +1,12 @@
 // FAKE test accounts only. Real accounts come in a later phase.
 export type Role = "pro" | "owner" | "tenant" | "agent" | "team";
 
-export const ROLES: { id: Role; label: string; note: string }[] = [
-  { id: "pro", label: "Pro", note: "Maintenance and inspections" },
-  { id: "owner", label: "Owner", note: "Properties and repairs" },
-  { id: "tenant", label: "Tenant", note: "Rent and requests" },
-  { id: "agent", label: "Agent", note: "Showing blocks" },
-  { id: "team", label: "HBI team", note: "Control center" },
+export const ROLES: { id: Role; label: string; note: string; join: string }[] = [
+  { id: "pro", label: "Pro", note: "Maintenance and inspections", join: "New pro? Apply to join the HBI network" },
+  { id: "owner", label: "Owner", note: "My properties", join: "New owner? Get a management quote" },
+  { id: "tenant", label: "Tenant", note: "My home and rent", join: "New tenant? Your invite comes from HBI" },
+  { id: "agent", label: "Agent", note: "Showing blocks", join: "New agent? Apply to show homes for HBI" },
+  { id: "team", label: "HBI team", note: "Control center", join: "HBI team accounts are set up by HBI" },
 ];
 
 export type TestUser = { id: string; name: string; email: string; role: Role; blurb: string };
@@ -23,6 +23,9 @@ export const TEST_PASSWORD = "hbi-test"; // fake accounts only
 
 export function findUserById(id: string) {
   return TEST_USERS.find((u) => u.id === id);
+}
+export function findUserByRole(role: Role) {
+  return TEST_USERS.find((u) => u.role === role);
 }
 export function findUserByLogin(email: string, role: Role) {
   const e = email.trim().toLowerCase();

@@ -17,7 +17,7 @@ export default async function Home() {
   if (!user) redirect("/login");
   const h = HOMES[user.role];
   return (
-    <main className="wrap">
+    <main className="phone">
       <div className="top">
         <div><div className="muted">HBI Hub · {user.role}</div><h1 style={{ margin: 0, fontSize: 24 }}>Hi, {user.name}</h1></div>
         <form action={signOut}><button className="ghost">Sign out</button></form>
