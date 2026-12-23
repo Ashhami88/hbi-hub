@@ -25,12 +25,14 @@ export async function proxy(request: NextRequest) {
   // Staging test copy only: the whole site sits behind a shared passcode so
   // only the founder can open it. (Browser asks once; user name can be anything.)
   if (isStagingTest) {
-    const passcode = process.env.STAGING_PASSCODE ?? "";
+    const passcode = (process.env.STAGING_PASSCODE ?? "")
+      .trim()
+      .replace(/^["']|["']$/g, "");
     let given = "";
     try {
       given = atob(
         (request.headers.get("authorization") ?? "").replace(/^Basic /i, ""),
-      ).split(":").slice(1).join(":");
+      ).split(":").slice(1).join(":").trim();
     } catch {
       given = "";
     }
