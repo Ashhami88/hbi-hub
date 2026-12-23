@@ -7,9 +7,11 @@ set -e
 [ -f .env.staging ] || { echo "Missing .env.staging"; exit 1; }
 # If SUPABASE_ACCESS_TOKEN is set (backup route, no database address needed) the
 # tables are sent over HTTPS; otherwise the normal database push is used.
-docker run --rm -v "$PWD":/app -w /app --env-file .env.staging node:22 sh -c '
+docker run --rm -v "$PWD":/app -w /app --env-file .env.staging -e SKIP_MIGRATIONS="$SKIP_MIGRATIONS" node:22 sh -c '
   npm ci --no-audit --no-fund
-  if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+  if [ "$SKIP_MIGRATIONS" = "1" ]; then
+    echo "Skipping tables (already built)."
+  elif [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
     PROJECT_REF=$(echo "$NEXT_PUBLIC_SUPABASE_URL" | sed -E "s#https://([^.]+)\..*#\1#") node scripts/staging-migrate.mjs
   else
     npm run db:push
