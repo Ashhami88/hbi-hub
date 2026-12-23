@@ -1,0 +1,252 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  Bell,
+  Briefcase,
+  CalendarDays,
+  ClipboardList,
+  CreditCard,
+  FileText,
+  House,
+  IdCard,
+  Megaphone,
+  Users,
+  Wallet,
+  LayoutGrid,
+  Tag,
+  User,
+  UserPlus,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import { getSide, type AppRole, type Tab } from "@/config/sides";
+
+const icons: Record<string, LucideIcon> = {
+  "pro:offers": Tag,
+  "pro:board": LayoutGrid,
+  "pro:profile": User,
+  "owner:home": House,
+  "owner:request": Wrench,
+  "owner:reports": BarChart3,
+  "tenant:home": House,
+  "tenant:repairs": Wrench,
+  "tenant:updates": Bell,
+  "tenant:payments": CreditCard,
+  "tenant:documents": FileText,
+  "agent:blocks": CalendarDays,
+  "team:jobs": Briefcase,
+  "team:today": ClipboardList,
+  "team:updates": Megaphone,
+  "team:showings": CalendarDays,
+  "team:leads": UserPlus,
+  "team:residents": Users,
+  "team:money": Wallet,
+  "team:team": IdCard,
+};
+
+/** How many things wait on each tab, by tab id. Zero or missing shows no number. */
+export type TabBadges = Record<string, number>;
+
+function TabBadge({ count }: { count?: number }) {
+  if (!count) return null;
+  return (
+    <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-warn px-1 text-[11px] font-bold text-bg">
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> need a person</span>
+    </span>
+  );
+}
+
+/** Screens reached from a tab that has no path in common with it: the HBI Network lives under Request. */
+const tabAliases: [string, string][] = [["/owner/network", "/owner/request"]];
+const tabPath = (path: string) =>
+  tabAliases.find(
+    ([from]) => path === from || path.startsWith(`${from}/`),
+  )?.[1] ?? path;
+
+function useActive(role: AppRole) {
+  const pathname = tabPath(usePathname());
+  const side = getSide(role)!;
+  // The longest matching tab path wins, so /pro/board is not also "Offers".
+  const match = [...side.tabs]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`));
+  return { side, activeId: match?.id };
+}
+
+/** Bottom tab bar (pro, owner, tenant), as in the prototype. */
+export function BottomTabs({ role }: { role: AppRole }) {
+  const { activeId } = useActive(role);
+  return <BottomTabsView role={role} activeId={activeId} />;
+}
+
+/** The bar itself; also shown (with nothing highlighted) while the page address loads. */
+export function BottomTabsView({
+  role,
+  activeId,
+}: {
+  role: AppRole;
+  activeId?: string;
+}) {
+  const side = getSide(role)!;
+  return (
+    <nav
+      aria-label={`${side.title} tabs`}
+      className="sticky bottom-0 grid border-t border-border bg-bg px-2 pt-1.5 pb-3.5"
+      style={{
+        gridTemplateColumns: `repeat(${side.tabs.length}, minmax(0, 1fr))`,
+      }}
+    >
+      {side.tabs.map((t) => {
+        const Icon = icons[`${role}:${t.id}`] ?? House;
+        const on = t.id === activeId;
+        return (
+          <Link
+            key={t.id}
+            href={t.href}
+            aria-current={on ? "page" : undefined}
+            className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-bold ${
+              on ? "text-accent" : "text-text-3"
+            }`}
+          >
+            <Icon aria-hidden="true" size={22} strokeWidth={2} />
+            {t.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Row of pill tabs at the top (HBI team Control center), as in the prototype. */
+export function TopTabs({
+  role,
+  only,
+  badges,
+}: {
+  role: AppRole;
+  only?: string[];
+  badges?: TabBadges;
+}) {
+  const { activeId } = useActive(role);
+  return (
+    <TopTabsView role={role} activeId={activeId} only={only} badges={badges} />
+  );
+}
+
+/** `only` limits the pills to these tab ids (team roles); an empty list shows a blank bar while loading. */
+export function TopTabsView({
+  role,
+  activeId,
+  only,
+  badges,
+}: {
+  role: AppRole;
+  activeId?: string;
+  only?: string[];
+  badges?: TabBadges;
+}) {
+  const side = getSide(role)!;
+  const tabs = only ? side.tabs.filter((t) => only.includes(t.id)) : side.tabs;
+  return (
+    <nav
+      aria-label={`${side.title} tabs`}
+      className={`grid min-h-14 gap-[5px] px-5 pb-3 ${tabs.length > 6 ? "overflow-x-auto [scrollbar-width:none]" : ""}`}
+      style={{
+        gridTemplateColumns: `repeat(${Math.max(tabs.length, 1)}, ${tabs.length > 6 ? "minmax(64px, 1fr)" : "minmax(0, 1fr)"})`,
+      }}
+    >
+      {tabs.map((t) => {
+        const on = t.id === activeId;
+        return (
+          <Link
+            key={t.id}
+            href={t.href}
+            aria-current={on ? "page" : undefined}
+            className={`flex h-11 items-center justify-center gap-1 rounded-full border text-[11px] font-bold ${
+              on
+                ? "border-accent bg-text text-bg"
+                : "border-border bg-surface text-text"
+            }`}
+          >
+            {t.label}
+            <TabBadge count={badges?.[t.id]} />
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Left menu on wide screens (tenant web portal, Control center). Hidden on phones. `only` limits it to these tab ids. */
+export function SideMenu({
+  role,
+  tabs: all,
+  only,
+  badges,
+}: {
+  role: AppRole;
+  tabs: Tab[];
+  only?: string[];
+  badges?: TabBadges;
+}) {
+  const tabs = only ? all.filter((t) => only.includes(t.id)) : all;
+  const pathname = usePathname();
+  const activeId = [...tabs]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.id;
+  return (
+    <SideMenuView
+      role={role}
+      tabs={tabs}
+      activeId={activeId}
+      badges={badges}
+    />
+  );
+}
+
+export function SideMenuView({
+  role,
+  tabs,
+  activeId,
+  badges,
+}: {
+  role: AppRole;
+  tabs: Tab[];
+  activeId?: string;
+  badges?: TabBadges;
+}) {
+  return (
+    <nav
+      aria-label="Menu"
+      className="sticky top-6 hidden w-[188px] shrink-0 flex-col gap-1 self-start lg:flex"
+    >
+      {tabs.map((t) => {
+        const Icon = icons[`${role}:${t.id}`] ?? House;
+        const on = t.id === activeId;
+        return (
+          <Link
+            key={t.id}
+            href={t.href}
+            aria-current={on ? "page" : undefined}
+            className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold ${
+              on ? "bg-surface text-text" : "text-text-2 hover:text-text"
+            }`}
+          >
+            <Icon
+              aria-hidden="true"
+              size={19}
+              strokeWidth={2}
+              className={on ? "text-accent" : ""}
+            />
+            <span className="flex-1">{t.label}</span>
+            <TabBadge count={badges?.[t.id]} />
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -1,0 +1,163 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type {
+  JobRoute,
+  JobStatus,
+  RepairIssue,
+  TimingTier,
+} from "@/config/repairs";
+
+/**
+ * Everything the owner screens read. Each query runs as the signed-in owner,
+ * so the database rules decide what comes back: only their own properties,
+ * units and jobs.
+ */
+
+export type OwnerJob = {
+  id: string;
+  job_no: number;
+  title: string;
+  issue: RepairIssue;
+  tier: TimingTier;
+  route: JobRoute;
+  status: JobStatus;
+  owner_note: string;
+  pro_amount_cents: number;
+  fee_percent: number;
+  fee_cents: number;
+  total_cents: number;
+  auto_approved: boolean;
+  requested_at: string;
+  paid_at: string | null;
+  accepted_at: string | null;
+  checked_in_at: string | null;
+  closed_at: string | null;
+  review_deadline: string | null;
+  quotes_close_at: string | null;
+  reviewed_at: string | null;
+  cancelled_at: string | null;
+  pro_id: string | null;
+  property: { name: string } | null;
+  unit: { label: string } | null;
+};
+
+export type OwnerProperty = {
+  id: string;
+  name: string;
+  area: string;
+  units: { id: string; label: string }[];
+};
+
+export type OwnerSettings = {
+  plan: "standard" | "premium";
+  autoApproveLimitCents: number;
+};
+
+const jobColumns =
+  "id, job_no, title, issue, tier, route, status, owner_note, pro_amount_cents, fee_percent, fee_cents, total_cents, auto_approved, " +
+  "requested_at, quotes_close_at, paid_at, accepted_at, checked_in_at, closed_at, review_deadline, reviewed_at, cancelled_at, pro_id, " +
+  "property:properties(name), unit:units(label)";
+
+export async function getOwnerSettings(userId: string): Promise<OwnerSettings> {
+  const db = await createClient();
+  const { data } = await db
+    .from("owner_profiles")
+    .select("plan, auto_approve_limit_cents")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return {
+    plan: (data?.plan as OwnerSettings["plan"]) ?? "standard",
+    autoApproveLimitCents: data?.auto_approve_limit_cents ?? 7500,
+  };
+}
+
+export async function getOwnerProperties(): Promise<OwnerProperty[]> {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("properties")
+    .select("id, name, area, units(id, label)")
+    .order("name");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((p) => ({
+    ...p,
+    units: [...(p.units ?? [])].sort((a, b) => a.label.localeCompare(b.label)),
+  })) as OwnerProperty[];
+}
+
+export async function getOwnerJobs(): Promise<OwnerJob[]> {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("jobs")
+    .select(jobColumns)
+    .order("requested_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as OwnerJob[];
+}
+
+export async function getOwnerJob(id: string): Promise<OwnerJob | null> {
+  const db = await createClient();
+  const { data } = await db
+    .from("jobs")
+    .select(jobColumns)
+    .eq("id", id)
+    .maybeSingle();
+  return (data as unknown as OwnerJob) ?? null;
+}
+
+/** The pro's first name once they accept (spec 3.3 tracker: "owner sees who"). */
+export async function getProName(proId: string | null): Promise<string | null> {
+  if (!proId) return null;
+  const db = await createClient();
+  const { data } = await db.rpc("pro_name_for_owner", { p_pro: proId });
+  return (data as string | null) ?? null;
+}
+
+export async function getRepairPricing() {
+  const db = await createClient();
+  const [prices, settings] = await Promise.all([
+    db.from("repair_prices").select("issue, pro_amount_cents"),
+    db
+      .from("app_settings")
+      .select("repair_fee_percent, trip_fee_cents, quote_window_minutes")
+      .single(),
+  ]);
+  if (prices.error) throw new Error(prices.error.message);
+  if (settings.error) throw new Error(settings.error.message);
+  return {
+    prices: Object.fromEntries(
+      (prices.data ?? []).map((p) => [p.issue, p.pro_amount_cents]),
+    ) as Record<RepairIssue, number>,
+    feePercent: Number(settings.data.repair_fee_percent),
+    tripFeeCents: settings.data.trip_fee_cents as number,
+    quoteHours: Math.round((settings.data.quote_window_minutes as number) / 60),
+  };
+}
+
+/** Quotes on a "Take bids" job, cheapest first, with each pro's Network rating and checks. */
+export type OwnerQuote = {
+  quote_id: string;
+  pro_id: string;
+  pro_name: string;
+  amount_cents: number;
+  fee_cents: number;
+  total_cents: number;
+  avg_stars: number | null;
+  reviews: number;
+  jobs_done: number;
+  license_checked: boolean;
+  insured: boolean;
+  background_checked: boolean;
+  sent_at: string;
+  picked: boolean;
+};
+
+export async function getJobQuotes(jobId: string): Promise<OwnerQuote[]> {
+  const db = await createClient();
+  const { data, error } = await db.rpc("job_quotes_for_owner", {
+    p_job: jobId,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as OwnerQuote[];
+}
+
+export { getJobPhotos, type JobPhoto } from "@/lib/job-photos";

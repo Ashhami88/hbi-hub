@@ -1,0 +1,8 @@
+# Never upload settings files or local-only things to Vercel.
+.env*
+!.env.example
+node_modules
+.next
+prototype
+scripts/.*-tmp.mjs
+tsconfig.tsbuildinfo
