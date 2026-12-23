@@ -15,7 +15,7 @@ const buttons = [
   { role: "team-books", label: "Team: Bookkeeper" },
 ];
 
-/** Shown only in development (see sign-in/page.tsx). Never part of the real app. */
+/** Shown only in development and on the staging test copy (see sign-in/page.tsx). Never part of the real app. */
 export function DevSignIn() {
   const [state, action, pending] = useActionState<DevState, FormData>(
     devSignIn,
@@ -27,7 +27,7 @@ export function DevSignIn() {
       className="flex flex-col gap-2 rounded-2xl border border-dashed border-warn p-3"
     >
       <span className="text-[11px] font-bold tracking-[1.2px] text-warn">
-        THIS COMPUTER ONLY · FAKE TEST ACCOUNTS
+        TEST COPY ONLY · FAKE TEST ACCOUNTS
       </span>
       <div className="flex gap-2">
         <div className="relative flex-1">

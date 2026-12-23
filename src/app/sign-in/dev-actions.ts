@@ -4,12 +4,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { headers } from "next/headers";
 import { isTrustedDevice } from "@/lib/trusted-device";
+import { isStagingTest, testSignInAllowed } from "@/lib/staging";
 import { redirect } from "next/navigation";
 import { getSide } from "@/config/sides";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Development only: one-click sign-in to the FAKE test accounts made by
+ * Development and the staging test copy only: one-click sign-in to the FAKE test accounts made by
  * scripts/seed.ts, so the founder can try each side without copying the test
  * password. Refuses outright outside `next dev`; only these emails work; the
  * password is read from .env.test.local on this computer and never sent to
@@ -33,9 +34,11 @@ export async function devSignIn(
   _prev: DevState,
   formData: FormData,
 ): Promise<DevState> {
-  if (process.env.NODE_ENV !== "development")
+  if (!testSignInAllowed)
     return { error: "Test sign-in only works on the development computer." };
-  if (!isTrustedDevice((await headers()).get("x-forwarded-for")))
+  // The staging copy is reached over the internet, so it is locked by its
+  // passcode instead (see src/proxy.ts); the same-Wi-Fi check is for dev only.
+  if (!isStagingTest && !isTrustedDevice((await headers()).get("x-forwarded-for")))
     return {
       error: "Test sign-in only works on this computer or a phone on the same Wi-Fi.",
     };
@@ -56,6 +59,8 @@ export async function devSignIn(
   } catch {
     password = undefined;
   }
+  // On the staging copy the test password is an environment setting.
+  if (!password && isStagingTest) password = process.env.TEST_USER_PASSWORD;
   if (!password)
     return {
       error:

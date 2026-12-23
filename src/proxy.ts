@@ -6,6 +6,7 @@ import {
   supabaseUrl,
 } from "@/lib/supabase/env";
 import { sides } from "@/config/sides";
+import { isStagingTest } from "@/lib/staging";
 
 const protectedPrefixes = [...sides.map((s) => s.path), "/set-password"];
 
@@ -21,6 +22,24 @@ function isProtected(pathname: string) {
  * screen checks again on the server, and the database checks a third time.
  */
 export async function proxy(request: NextRequest) {
+  // Staging test copy only: the whole site sits behind a shared passcode so
+  // only the founder can open it. (Browser asks once; user name can be anything.)
+  if (isStagingTest) {
+    const passcode = process.env.STAGING_PASSCODE ?? "";
+    let given = "";
+    try {
+      given = atob(
+        (request.headers.get("authorization") ?? "").replace(/^Basic /i, ""),
+      ).split(":").slice(1).join(":");
+    } catch {
+      given = "";
+    }
+    if (!passcode || given !== passcode)
+      return new NextResponse("Passcode needed.", {
+        status: 401,
+        headers: { "WWW-Authenticate": 'Basic realm="HBI Hub test copy"' },
+      });
+  }
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) {
     return isProtected(request.nextUrl.pathname)

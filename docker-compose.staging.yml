@@ -1,0 +1,23 @@
+# Staging test copy. Start with:
+#   docker compose --env-file .env.staging -f docker-compose.staging.yml up -d --build
+services:
+  hbi-hub-staging:
+    build:
+      context: .
+      dockerfile: Dockerfile.staging
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    restart: unless-stopped
+    env_file: .env.staging
+    environment:
+      STAGING_TEST_MODE: "true"
+    ports:
+      - "127.0.0.1:3100:3000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.hbi-hub-staging.entrypoints=websecure
+      - traefik.http.routers.hbi-hub-staging.rule=Host(`hub.srv1496218.hstgr.cloud`)
+      - traefik.http.routers.hbi-hub-staging.tls.certresolver=letsencrypt
+      - traefik.http.services.hbi-hub-staging.loadbalancer.server.port=3000

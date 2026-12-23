@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { AuthScreen } from "@/components/AuthScreen";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { testSignInAllowed } from "@/lib/staging";
 import { DevSignIn } from "./DevSignIn";
 import { SignInForm } from "./SignInForm";
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <AuthScreen>
-      {process.env.NODE_ENV === "development" && <DevSignIn />}
+      {testSignInAllowed && <DevSignIn />}
       <Suspense fallback={<SignInForm />}>
         <SignInWithNotice searchParams={searchParams} />
       </Suspense>
