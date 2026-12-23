@@ -1,0 +1,98 @@
+import { Suspense } from "react";
+import { RefNo } from "@/components/RefNo";
+import { jobNo } from "@/config/refs";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
+import { AutoRefresh } from "@/components/pro/AutoRefresh";
+import { OfferCard } from "@/components/pro/OfferCard";
+import { statusLabel } from "@/config/repairs";
+import { formatCents } from "@/lib/money";
+import { getMyJobs, getOpenOffers } from "@/lib/pro-data";
+import { createClient } from "@/lib/supabase/server";
+
+export default function Page() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Offers />
+    </Suspense>
+  );
+}
+
+const activeLabel: Record<string, string> = {
+  accepted: "Accepted · check in when you arrive",
+  checked_in: "Checked in · add before and after photos",
+};
+
+async function Offers() {
+  const { user, blocked } = await guardSide("pro");
+  if (!user) return blocked;
+  const db = await createClient();
+  const [offers, jobs, settings] = await Promise.all([
+    getOpenOffers(),
+    getMyJobs(user.id),
+    db.from("app_settings").select("offer_expiry_seconds").single(),
+  ]);
+  const active = jobs.filter(
+    (j) => j.status === "accepted" || j.status === "checked_in",
+  );
+  const offer = offers[0];
+
+  return (
+    <div className="flex flex-col gap-3.5 pt-2">
+      {active.length > 0 && (
+        <section
+          className="flex flex-col gap-2"
+          aria-label="Your jobs in progress"
+        >
+          <span className="text-xs font-bold tracking-wide text-text-2">
+            YOUR JOBS IN PROGRESS
+          </span>
+          {active.map((j) => (
+            <Link
+              key={j.id}
+              href={`/pro/job/${j.id}`}
+              className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-good bg-surface px-4 py-3"
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+                  {j.title}
+                  <RefNo value={jobNo(j.job_no)} />
+                </span>
+                <span className="text-xs text-text-2">
+                  {activeLabel[j.status] ?? statusLabel[j.status]}
+                </span>
+              </span>
+              <span className="flex items-center gap-1 text-[15px] font-extrabold">
+                {formatCents(j.pro_amount_cents)}
+                <ChevronRight aria-hidden="true" size={18} />
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {offer ? (
+        <OfferCard
+          key={offer.job_id}
+          offer={offer}
+          expirySeconds={settings.data?.offer_expiry_seconds ?? 120}
+          moreWaiting={offers.length - 1}
+        />
+      ) : (
+        <div className="mt-6 flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface p-6 text-center">
+          <span className="text-lg font-bold">No offers right now</span>
+          <span className="text-sm leading-normal text-text-2">
+            When an owner pays for a repair, the offer shows here. This screen
+            checks for new offers by itself.
+          </span>
+          <AutoRefresh />
+        </div>
+      )}
+
+      <div className="mt-4">
+        <SignOutButton />
+      </div>
+    </div>
+  );
+}

@@ -1,8 +1,9 @@
+node_modules/
+.next/
+out/
 .env
 .env.*
 !.env.example
-node_modules/
-.next/
+.vercel
 *.log
 .DS_Store
-next-env.d.ts

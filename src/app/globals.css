@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/*
+ * Colors from docs/DESIGN.md. Dark mode is the default (as in the prototype).
+ * Screens use the names below (bg, surface, text, accent ...), never raw hex,
+ * so both modes always work.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --surface-2: #1c1c1c;
+  --border: #2a2a2a;
+  --text: #ffffff;
+  --text-2: #a3a3a3;
+  --text-3: #8a8a8a;
+  --accent: #7dd3fc;
+  --good: #22c55e;
+  --good-text: #4ade80;
+  --warn: #f59e0b;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f4f4f5;
+  --surface-2: #e4e4e7;
+  --border: #d4d4d8;
+  --text: #111111;
+  --text-2: #52525b;
+  --text-3: #63636b;
+  --accent: #0369a1;
+  --good: #15803d;
+  --good-text: #15803d;
+  /* DESIGN.md gives no light amber; this darker amber keeps text readable on white. */
+  --warn: #b45309;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-good-text: var(--good-text);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* The blue glow from the prototype (sign-in button, divider line, logo). */
+.glow {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 90%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.glowline {
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.85;
+  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+.logoglow {
+  filter: drop-shadow(
+    0 0 18px color-mix(in srgb, var(--accent) 45%, transparent)
+  );
+}
+
+/* Opening splash: shown once per fresh launch, then fades out. */
+.splash {
+  animation: splash-out 0.4s ease forwards;
+  animation-delay: var(--splash-delay, 1.6s);
+}
+:root[data-splash-seen] .splash {
+  display: none;
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Theme toggle label: show the mode you would switch to. */
+:root[data-theme="light"] .when-dark,
+:root:not([data-theme="light"]) .when-light {
+  display: none;
+}
