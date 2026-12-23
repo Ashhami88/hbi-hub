@@ -5,5 +5,13 @@
 # Needs .env.staging (see docs/STAGING.md). Uses a throwaway Node container.
 set -e
 [ -f .env.staging ] || { echo "Missing .env.staging"; exit 1; }
-docker run --rm -v "$PWD":/app -w /app --env-file .env.staging node:22 sh -c \
-  'npm ci --no-audit --no-fund && npm run db:push && npm run seed'
+# If SUPABASE_ACCESS_TOKEN is set (backup route, no database address needed) the
+# tables are sent over HTTPS; otherwise the normal database push is used.
+docker run --rm -v "$PWD":/app -w /app --env-file .env.staging node:22 sh -c '
+  npm ci --no-audit --no-fund
+  if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+    PROJECT_REF=$(echo "$NEXT_PUBLIC_SUPABASE_URL" | sed -E "s#https://([^.]+)\..*#\1#") node scripts/staging-migrate.mjs
+  else
+    npm run db:push
+  fi
+  npm run seed'
