@@ -103,6 +103,7 @@ export const sides: Side[] = [
       { id: "residents", label: "Residents", href: "/team/residents" },
       { id: "money", label: "Money", href: "/team/money" },
       { id: "team", label: "Team", href: "/team/team" },
+      { id: "applications", label: "Applications", href: "/team/applications" },
     ],
     builtInPhase: 6,
   },
@@ -125,7 +126,7 @@ export const teamRoleLabels: Record<TeamRole, string> = {
  * rules are the real lock.
  */
 export const teamTabsByRole: Record<TeamRole, string[]> = {
-  admin: ["today", "jobs", "updates", "showings", "leads", "residents", "money", "team"],
+  admin: ["today", "jobs", "updates", "showings", "leads", "residents", "money", "team", "applications"],
   operations: ["today", "jobs", "residents"],
   leasing: ["today", "updates", "showings", "leads", "residents"],
   bookkeeper: ["today", "money"],

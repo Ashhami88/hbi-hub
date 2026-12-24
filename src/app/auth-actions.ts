@@ -60,6 +60,22 @@ export async function signIn(
   await clearWrongPasswords(login);
 
   const user = await getCurrentUser();
+  if (user && user.roles.length === 0) {
+    // New sign-ups have no side until HBI approves them: say where they stand.
+    const { data: status } = await createAdminClient().rpc(
+      "application_status_for",
+      { p_user: user.id },
+    );
+    if (status === "pending" || status === "declined") {
+      await supabase.auth.signOut();
+      return {
+        error:
+          status === "pending"
+            ? "Your application is received. HBI will email you once you're approved."
+            : "This application wasn't approved. Contact HBI if you have questions.",
+      };
+    }
+  }
   if (!user || !canOpenSide(user.roles, role)) {
     await supabase.auth.signOut();
     const side = getSide(role)!;

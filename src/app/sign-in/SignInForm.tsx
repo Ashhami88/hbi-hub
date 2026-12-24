@@ -114,6 +114,17 @@ export function SignInForm({ notice }: { notice?: string }) {
 
       <p className="mt-auto text-center text-[13px] text-text-2">
         {current.joinLine}
+        {(role === "pro" || role === "owner" || role === "agent") && (
+          <>
+            {" "}
+            <Link
+              href={`/sign-up?role=${role}`}
+              className="font-bold text-accent"
+            >
+              Sign up
+            </Link>
+          </>
+        )}
       </p>
     </form>
   );
