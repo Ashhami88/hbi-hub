@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import { AuthScreen } from "@/components/AuthScreen";
 import { SignUpForm } from "./SignUpForm";
 
 export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
   return (
     <AuthScreen>
-      <Form searchParams={searchParams} />
+      <Suspense fallback={<SignUpForm startRole="pro" />}>
+        <Form searchParams={searchParams} />
+      </Suspense>
     </AuthScreen>
   );
 }
