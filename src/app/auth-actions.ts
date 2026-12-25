@@ -7,7 +7,12 @@ import { canOpenSide, homePathFor, isAppRole } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import {
+  isSupabaseConfigured,
+  supabasePublishableKey,
+  supabaseUrl,
+} from "@/lib/supabase/env";
 import {
   clearWrongPasswords,
   minutesToWait,
@@ -107,9 +112,13 @@ export async function requestPasswordReset(
 
   // On the live site APP_URL is set, so a faked request can't point the link elsewhere.
   const origin = await appOrigin();
-  const supabase = await createClient();
+  // Plain client with no saved browser code: the link then works in any
+  // browser (Gmail's built-in one included). ResetLinkCatcher finishes sign-in.
+  const supabase = createSupabaseClient(supabaseUrl, supabasePublishableKey, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+  });
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/auth/confirm?next=/set-password`,
+    redirectTo: `${origin}/sign-in`,
   });
   return {
     message:

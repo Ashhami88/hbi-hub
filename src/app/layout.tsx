@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { brand } from "@/config/brand";
 import { bootScript } from "@/lib/boot-script";
 import { Splash } from "@/components/Splash";
+import { ResetLinkCatcher } from "@/components/ResetLinkCatcher";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        <ResetLinkCatcher />
         <Splash />
         {children}
       </body>
