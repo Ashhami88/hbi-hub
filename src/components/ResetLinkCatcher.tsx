@@ -15,7 +15,15 @@ import {
  */
 export function ResetLinkCatcher() {
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
+    // The tiny script in <head> saved the address's "#..." part before the
+    // app moved the visitor to another page and dropped it.
+    let hash = window.location.hash.replace(/^#/, "");
+    try {
+      hash = hash || sessionStorage.getItem("hbi_reset") || "";
+      sessionStorage.removeItem("hbi_reset");
+    } catch {
+      /* private mode: fall back to the address bar only */
+    }
     if (!hash.includes("access_token")) return;
     const p = new URLSearchParams(hash);
     const access_token = p.get("access_token");

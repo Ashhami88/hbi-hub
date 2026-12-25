@@ -36,6 +36,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var h=location.hash;if(h.indexOf('access_token=')>-1&&h.indexOf('type=recovery')>-1)sessionStorage.setItem('hbi_reset',h.slice(1))}catch(e){}",
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <ResetLinkCatcher />
