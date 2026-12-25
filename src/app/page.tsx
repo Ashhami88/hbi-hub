@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
+import { RootRedirect } from "@/components/RootRedirect";
 import { homePathFor } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -15,6 +15,5 @@ export default function Home() {
 
 async function SendOnward() {
   const user = isSupabaseConfigured ? await getCurrentUser() : null;
-  redirect((user && homePathFor(user.roles)) ?? "/sign-in");
-  return null;
+  return <RootRedirect to={(user && homePathFor(user.roles)) ?? "/sign-in"} />;
 }
