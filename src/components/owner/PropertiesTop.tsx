@@ -16,24 +16,24 @@ export function PropertiesHero() {
   );
 }
 
-/** Portfolio is live. The other three need outside services and say so. */
-export function ViewPills() {
+/** Portfolio and Market Radar are live. Map and AI Advisor need outside services and say so. */
+export function ViewPills({ active = "portfolio" }: { active?: "portfolio" | "radar" }) {
   const soon = [
-    { Icon: Radar, label: "Market Radar" },
     { Icon: MapIcon, label: "Map" },
     { Icon: Sparkles, label: "AI Advisor" },
   ];
+  const on = "flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-extrabold text-bg";
+  const off = "flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold text-text-2";
   return (
     <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-accent/40 bg-surface p-1 [scrollbar-width:none]">
-      <span className="flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-extrabold text-bg">
+      <Link href="/owner/properties" className={active === "portfolio" ? on : off}>
         <Building2 aria-hidden size={16} /> Portfolio
-      </span>
+      </Link>
+      <Link href="/owner/properties/radar" className={active === "radar" ? on : off}>
+        <Radar aria-hidden size={16} /> Market Radar
+      </Link>
       {soon.map(({ Icon, label }) => (
-        <span
-          key={label}
-          title="Coming soon"
-          className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold text-text-3"
-        >
+        <span key={label} title="Coming soon" className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold text-text-3">
           <Icon aria-hidden size={16} /> {label}
         </span>
       ))}
@@ -107,23 +107,23 @@ export function PortfolioValue({
   );
 }
 
-/** TEST sample: a made-up neighborhood item. Real local news needs an outside data source. */
-export function NeighborhoodSample() {
+/** Newest sourced item from Market Radar, same card layout as before. Opens the full radar. */
+export function NeighborhoodUpdate({ title, line, status }: { title: string; line: string; status: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-accent/60 bg-surface p-3">
+    <Link href="/owner/properties/radar" className="flex items-center gap-3 rounded-2xl border border-accent/60 bg-surface p-3">
       <span aria-hidden className="flex size-[64px] shrink-0 items-center justify-center rounded-xl bg-signal/15">
         <Newspaper size={26} className="text-signal" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          <span className="rounded-full bg-signal/20 px-2 py-0.5 text-[10px] font-extrabold text-signal">Neighborhood Update</span>
-          <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[10px] font-extrabold text-warn">TEST sample</span>
+          <span className="rounded-full bg-signal/20 px-2 py-0.5 text-[10px] font-extrabold text-signal">Market Radar</span>
+          <span className="rounded-full bg-good/20 px-2 py-0.5 text-[10px] font-extrabold text-good-text">{status}</span>
         </span>
-        <span className="text-[14px] leading-snug font-extrabold">New Mixed-Use Development</span>
-        <span className="text-[12px] text-text-2">0.6 miles away · Approved · Est. Q4 2027</span>
+        <span className="text-[14px] leading-snug font-extrabold">{title}</span>
+        <span className="text-[12px] text-text-2">{line}</span>
       </span>
       <ChevronRight aria-hidden size={20} className="shrink-0 text-accent" />
-    </div>
+    </Link>
   );
 }
 

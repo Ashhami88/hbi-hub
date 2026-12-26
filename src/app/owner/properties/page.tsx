@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { Loading, guardSide } from "@/components/SideGuard";
 import {
-  NeighborhoodSample,
+  NeighborhoodUpdate,
   PortfolioTiles,
   PortfolioValue,
   PropertiesHero,
   PropertyCard,
   ViewPills,
 } from "@/components/owner/PropertiesTop";
+import { insights } from "@/config/market-insights";
+import { niceDate, nearMyProperties, zipOf } from "@/lib/radar";
 import { formatCents } from "@/lib/money";
 import { getOwnerFinancials, getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
 import { propertyStats } from "@/lib/portfolio";
@@ -25,7 +27,7 @@ const open = new Set(["quoting", "awaiting_payment", "open", "accepted", "checke
 
 /**
  * Properties tab ("Property Intelligence"). Counts, rent and occupancy are real.
- * Value, mortgage and other costs are typed in by the owner. The neighborhood card is a TEST sample and says so.
+ * Value, mortgage and other costs are typed in by the owner. The neighborhood card shows the top sourced Market Radar item.
  */
 async function Properties() {
   const { user, blocked } = await guardSide("owner");
@@ -68,6 +70,10 @@ async function Properties() {
     };
   });
 
+  const myZips = properties.map((p) => zipOf(p.address)).filter((z): z is string => !!z);
+  const nearIds = nearMyProperties(insights, myZips);
+  const top = [...insights].sort((a, b) => Number(nearIds.has(b.id)) - Number(nearIds.has(a.id)) || b.published.localeCompare(a.published))[0];
+
   const units = cards.reduce((n, c) => n + c.unitCount, 0);
   const occupiedUnits = cards.reduce((n, c) => n + c.occupied, 0);
   const occupancyPct = units ? Math.round((occupiedUnits / units) * 100) : null;
@@ -84,7 +90,13 @@ async function Properties() {
       {totalValue > 0 && (
         <PortfolioValue totalValueCents={totalValue} counted={withValue.length} of={cards.length} oldestAsOf={oldestAsOf} />
       )}
-      <NeighborhoodSample />
+      {top && (
+        <NeighborhoodUpdate
+          title={top.title}
+          line={`${top.source.name} · ${niceDate(top.published)}`}
+          status={top.status === "verified" ? "Verified" : "Planned"}
+        />
+      )}
       <h2 className="pt-1 text-xl font-extrabold">My Properties</h2>
       {cards.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-5 text-center text-sm text-text-2">
