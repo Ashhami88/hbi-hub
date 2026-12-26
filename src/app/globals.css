@@ -109,3 +109,15 @@ body {
   backdrop-filter: blur(14px);
   box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 25%, transparent);
 }
+
+/* Skyline lights: slow, soft twinkle. Off for people who prefer less motion. */
+@keyframes city-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+.cl { opacity: 0.55; animation: city-twinkle 7s ease-in-out infinite; }
+.cl-1 { animation-duration: 9s; }
+.cl-2 { animation-duration: 12s; }
+@media (prefers-reduced-motion: reduce) {
+  .cl { animation: none; }
+}
