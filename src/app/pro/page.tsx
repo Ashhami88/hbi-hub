@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { AutoRefresh } from "@/components/pro/AutoRefresh";
-import { Avatar } from "@/components/Avatar";
+import { IdentityCard } from "@/components/pro/IdentityCard";
 import { getMyAvatarUrl } from "@/lib/pro-avatar";
 import { OffersActiveSwitch } from "@/components/pro/OffersActiveSwitch";
 import { OfferCard } from "@/components/pro/OfferCard";
 
 import { formatCents } from "@/lib/money";
-import { getMyJobs, getEarningsBreakdown, getMyServiceArea, getOpenOffers } from "@/lib/pro-data";
+import { getMyJobs, getEarningsBreakdown, getMyIdentity, getMyServiceArea, getOpenOffers } from "@/lib/pro-data";
 import { serviceAreaMatch } from "@/config/serviceArea";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,13 +24,14 @@ async function Offers() {
   const { user, blocked } = await guardSide("pro");
   if (!user) return blocked;
   const db = await createClient();
-  const [offers, jobs, settings, myArea, earn, avatarUrl] = await Promise.all([
+  const [offers, jobs, settings, myArea, earn, avatarUrl, identity] = await Promise.all([
     getOpenOffers(),
     getMyJobs(user.id),
     db.from("app_settings").select("offer_expiry_seconds").single(),
     getMyServiceArea(user.id),
     getEarningsBreakdown(user.id),
     getMyAvatarUrl(user.id),
+    getMyIdentity(user.fullName),
   ]);
   const active = jobs.filter(
     (j) => j.status === "accepted" || j.status === "checked_in",
@@ -50,8 +51,7 @@ async function Offers() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <section className="flex items-center gap-3 pt-1">
-        <Avatar url={avatarUrl} name={user.fullName} size={52} />
+      <section className="flex flex-col gap-0.5 pt-1">
         <div className="flex flex-col gap-0.5">
         <h1 className="text-2xl font-extrabold">
           {greeting}
@@ -65,13 +65,15 @@ async function Offers() {
         </div>
       </section>
 
+      <IdentityCard identity={identity} avatarUrl={avatarUrl} />
+
       <div className="grid grid-cols-2 gap-2.5">
         <Tile label="Available jobs" value={String(offers.length)} href="/pro/board" />
         <Tile label="Active jobs" value={String(active.length)} sub="In progress" href="/pro/active" />
         <Tile
-          label="Earnings"
-          value={formatCents(earn.paid_cents)}
-          sub={`Paid · ${formatCents(earn.pending_cents)} pending`}
+          label="Paid this week"
+          value={formatCents(earn.paid_week_cents)}
+          sub={`Lifetime ${formatCents(earn.paid_cents)} · Pending ${formatCents(earn.pending_cents)}`}
           href="/pro/money"
           gold
         />

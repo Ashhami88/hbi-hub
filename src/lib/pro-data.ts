@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { BoardJob, MyQuote } from "@/config/board";
-import type { JobStatus, RepairIssue, TimingTier } from "@/config/repairs";
+import { startOfWeek, type JobStatus, type RepairIssue, type TimingTier } from "@/config/repairs";
 
 /**
  * Everything the pro screens read. Each call runs as the signed-in pro, so
@@ -164,8 +164,10 @@ export type EarningsBreakdown = {
   pending_cents: number;
   /** Owner approved, but the payment to the pro has not been recorded yet. */
   available_cents: number;
-  /** Payment to the pro recorded in the money log (job pay plus trip fees). */
+  /** Payment to the pro recorded in the money log (job pay plus trip fees), all time. */
   paid_cents: number;
+  /** The same, but only lines recorded since Monday 00:00 Baltimore time. */
+  paid_week_cents: number;
 };
 
 export async function getEarningsBreakdown(proId: string): Promise<EarningsBreakdown> {
@@ -178,7 +180,7 @@ export async function getEarningsBreakdown(proId: string): Promise<EarningsBreak
       .in("status", ["accepted", "checked_in", "in_review", "approved"]),
     db
       .from("ledger_entries")
-      .select("job_id, kind, amount_cents")
+      .select("job_id, kind, amount_cents, created_at")
       .in("kind", ["pay_pro", "trip_fee_to_pro"]),
   ]);
   if (jobs.error) throw new Error(jobs.error.message);
@@ -194,5 +196,43 @@ export async function getEarningsBreakdown(proId: string): Promise<EarningsBreak
     } else pending += j.pro_amount_cents;
   }
   const paid = (ledger.data ?? []).reduce((n, l) => n + l.amount_cents, 0);
-  return { pending_cents: pending, available_cents: available, paid_cents: paid };
+  const from = startOfWeek().getTime();
+  const paidWeek = (ledger.data ?? [])
+    .filter((l) => new Date(l.created_at).getTime() >= from)
+    .reduce((n, l) => n + l.amount_cents, 0);
+  return {
+    pending_cents: pending,
+    available_cents: available,
+    paid_cents: paid,
+    paid_week_cents: paidWeek,
+  };
+}
+
+export type ProIdentity = {
+  full_name: string;
+  business_name: string;
+  trades: string[];
+  bio: string;
+  area: string;
+  /** License, insurance and background check have all been reviewed by HBI. */
+  verified: boolean;
+  /** Some, but not all, credential checks are done. */
+  partly_verified: boolean;
+};
+
+/** What the Home identity card shows, from the pro's own work profile. */
+export async function getMyIdentity(fallbackName: string): Promise<ProIdentity> {
+  const db = await createClient();
+  const { data } = await db.rpc("my_pro_profile");
+  const p = (data?.[0] ?? {}) as Record<string, unknown>;
+  const checks = [p.license_checked, p.insured, p.background_checked].map(Boolean);
+  return {
+    full_name: String(p.full_name || fallbackName || ""),
+    business_name: String(p.business_name ?? ""),
+    trades: Array.isArray(p.trades) ? (p.trades as string[]) : [],
+    bio: String(p.bio ?? ""),
+    area: String(p.area ?? ""),
+    verified: checks.every(Boolean),
+    partly_verified: checks.some(Boolean) && !checks.every(Boolean),
+  };
 }

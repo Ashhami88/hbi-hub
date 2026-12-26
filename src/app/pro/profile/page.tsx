@@ -53,12 +53,6 @@ async function Profile() {
   const profile = !error && data?.[0]
     ? ({ ...emptyProfile, ...data[0] } as ProProfile)
     : { ...emptyProfile, full_name: user.fullName };
-  const initials = profile.full_name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "P";
   const avatarUrl = await getMyAvatarUrl(user.id);
   const checked = [
     [profile.license_checked, "License checked"],

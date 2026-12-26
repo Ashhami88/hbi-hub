@@ -43,11 +43,12 @@ async function Money() {
           Every dollar, when it moved, and why.
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {[
-          ["Pending", earn.pending_cents, "Not earned yet", false],
-          ["Available", earn.available_cents, "Approved, not paid out", false],
-          ["Paid", earn.paid_cents, "In your money log", true],
+          ["Paid this week", earn.paid_week_cents, "Mon to Sun, from your money log", true],
+          ["Pending", earn.pending_cents, "Accepted or in 48-hour review. Not earned yet", false],
+          ["Available", earn.available_cents, "Owner approved, payment not recorded yet", false],
+          ["Paid, lifetime", earn.paid_cents, "Everything paid to you, all time", false],
         ].map(([label, cents, note, gold]) => (
           <div
             key={String(label)}
