@@ -165,7 +165,7 @@ async function ProPage({
 
       <Link
         href={`/owner/request?pro=${p.user_id}`}
-        className="glow mt-1 flex h-[50px] items-center justify-center rounded-[14px] bg-text text-[15px] font-extrabold text-bg"
+        className="glow mt-1 flex h-[50px] items-center justify-center rounded-[14px] bg-accent text-[15px] font-extrabold text-bg"
       >
         Request this pro
       </Link>

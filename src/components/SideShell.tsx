@@ -80,11 +80,16 @@ export function SideShell({
       </div>
     );
   }
+  const hubLook = role === "pro" || role === "owner";
   return (
     <div
-      className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${role === "pro" ? "hub" : ""}`}
+      className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${hubLook ? "hub" : ""}`}
     >
-      <AppHeader title={side.title} extra={header} hub={role === "pro"} />
+      <AppHeader
+        title={role === "owner" ? "Owner Portal" : side.title}
+        extra={header}
+        hub={hubLook}
+      />
       {side.tabStyle === "top" &&
         (topTabs ?? (
           <Suspense fallback={<TopTabsView role={role} />}>

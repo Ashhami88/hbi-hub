@@ -70,13 +70,22 @@ async function OwnerHome() {
   const needs = pending.length + review.length;
   const firstName = user.fullName.split(" ")[0] || "there";
   const firstReview = review[0];
+  const hour = Number(
+    new Date().toLocaleString("en-US", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "America/New_York",
+    }),
+  );
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
     <div className="flex flex-col gap-3.5 pt-1">
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-[22px] font-extrabold">
-            Welcome back, {firstName}
+            {greeting}, <span className="text-accent">{firstName}</span>
           </h2>
           <span className="text-[13px] leading-snug text-text-2">
             {needs === 0
@@ -88,7 +97,7 @@ async function OwnerHome() {
         </div>
         <Link
           href="/owner/request"
-          className="glow flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-text px-3.5 text-xs font-extrabold text-bg"
+          className="glow flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-accent px-3.5 text-xs font-extrabold text-bg"
         >
           + Request repair
         </Link>
