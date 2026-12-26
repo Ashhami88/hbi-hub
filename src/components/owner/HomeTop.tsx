@@ -48,12 +48,22 @@ export function PulseRing({ jobs }: { jobs: PulseJob[] }) {
 }
 
 /** Four numbers in one row. Rent and events stay as dashes until rent is connected. */
-export function StatStrip({ properties, units }: { properties: number; units: number }) {
+export function StatStrip({
+  properties,
+  units,
+  rent,
+  events,
+}: {
+  properties: number;
+  units: number;
+  rent: string;
+  events: string;
+}) {
   const items = [
     { Icon: Building2, value: String(properties), label: properties === 1 ? "Property" : "Properties" },
     { Icon: Home, value: String(units), label: units === 1 ? "Unit" : "Units" },
-    { Icon: Coins, value: "—", label: "Monthly Rent" },
-    { Icon: CalendarDays, value: "—", label: "Upcoming" },
+    { Icon: Coins, value: rent, label: "Monthly Rent" },
+    { Icon: CalendarDays, value: events, label: "Upcoming Events" },
   ];
   return (
     <div className={`${box} grid grid-cols-4 divide-x divide-border py-3`}>
@@ -68,7 +78,17 @@ export function StatStrip({ properties, units }: { properties: number; units: nu
   );
 }
 
-type Prop = { id: string; name: string; area: string; units: { id: string }[]; openRepairs: number };
+type Prop = {
+  id: string;
+  name: string;
+  area: string;
+  photo_url: string | null;
+  units: { id: string }[];
+  openRepairs: number;
+  occupied: number;
+  occupancyPct: number | null;
+  rent: string;
+};
 
 /** Swipe sideways through property cards. Photos come later; for now a gold building on navy. */
 export function PropertyCarousel({ properties }: { properties: Prop[] }) {
@@ -83,13 +103,18 @@ export function PropertyCarousel({ properties }: { properties: Prop[] }) {
           className={`${box} flex w-[88%] shrink-0 snap-center flex-col gap-3 p-3`}
         >
           <div className="flex gap-3">
-            <span
-              aria-hidden
-              className="flex size-[84px] shrink-0 items-center justify-center rounded-xl border border-accent/40"
-              style={{ background: "linear-gradient(160deg, #1a2b52, #0b1226)" }}
-            >
-              <Building2 size={38} className="text-accent" />
-            </span>
+            {p.photo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.photo_url} alt="" className="size-[84px] shrink-0 rounded-xl border border-accent/40 object-cover" />
+            ) : (
+              <span
+                aria-hidden
+                className="flex size-[84px] shrink-0 items-center justify-center rounded-xl border border-accent/40"
+                style={{ background: "linear-gradient(160deg, #1a2b52, #0b1226)" }}
+              >
+                <Building2 size={38} className="text-accent" />
+              </span>
+            )}
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate text-[17px] font-extrabold">{p.name}</span>
               {p.area && (
@@ -98,19 +123,32 @@ export function PropertyCarousel({ properties }: { properties: Prop[] }) {
                   {p.area}
                 </span>
               )}
-              <span className="text-[13px] text-text-2">
+              <span className="flex items-center gap-2 text-[13px] text-text-2">
+                {p.occupancyPct !== null && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      p.occupied === 0 ? "bg-warn/20 text-warn" : "bg-good/20 text-good-text"
+                    }`}
+                  >
+                    {p.occupied === 0 ? "Vacant" : p.occupied === p.units.length ? "Occupied" : "Partly occupied"}
+                  </span>
+                )}
                 {p.units.length} {p.units.length === 1 ? "Unit" : "Units"}
               </span>
             </span>
             <ChevronRight aria-hidden size={20} className="self-center text-accent" />
           </div>
-          <div className="grid grid-cols-2 divide-x divide-border border-t border-border pt-2.5 text-center">
+          <div className="grid grid-cols-3 divide-x divide-border border-t border-border pt-2.5 text-center">
+            <span className="flex flex-col">
+              <span className="text-[17px] font-extrabold">{p.occupancyPct === null ? "—" : `${p.occupancyPct}%`}</span>
+              <span className="text-[11px] text-text-2">Occupancy</span>
+            </span>
             <span className="flex flex-col">
               <span className="text-[17px] font-extrabold">{p.openRepairs}</span>
               <span className="text-[11px] text-text-2">Open {p.openRepairs === 1 ? "Request" : "Requests"}</span>
             </span>
             <span className="flex flex-col">
-              <span className="text-[17px] font-extrabold">—</span>
+              <span className="text-[17px] font-extrabold">{p.rent}</span>
               <span className="text-[11px] text-text-2">Monthly Rent</span>
             </span>
           </div>
@@ -121,12 +159,12 @@ export function PropertyCarousel({ properties }: { properties: Prop[] }) {
 }
 
 /** A plain-words summary of the same real counts. Not an AI assistant yet. */
-export function InsightsBanner({ jobs }: { jobs: PulseJob[] }) {
+export function InsightsBanner({ jobs, leaseEnds = 0 }: { jobs: PulseJob[]; leaseEnds?: number }) {
   const c = pulseCounts(jobs);
   const lines = pulseLines(c);
-  const text = c.needsApproval + c.inReview + c.onHold + c.inProgress === 0
-    ? "Nothing needs your attention right now."
-    : lines.slice(0, 2).join(". ") + ".";
+  const parts = lines.filter((l) => !l.endsWith("completed this month")).slice(0, 2);
+  if (leaseEnds) parts.push(`${leaseEnds} ${leaseEnds === 1 ? "lease ends" : "leases end"} within 90 days`);
+  const text = parts.length ? parts.join(". ") + "." : "Nothing needs your attention right now.";
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-signal bg-surface p-3.5">
       <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-signal/15">

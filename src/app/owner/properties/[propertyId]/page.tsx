@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { PropertyPulse } from "@/components/owner/PropertyPulse";
-import { getOwnerJobs, getOwnerProperties } from "@/lib/owner-data";
+import { getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
+import { propertyStats } from "@/lib/portfolio";
 import { formatCents } from "@/lib/money";
 import { statusLabel } from "@/config/repairs";
 
@@ -23,13 +24,14 @@ async function Property({ params }: { params: PageProps<"/owner/properties/[prop
   const { propertyId } = await params;
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [properties, allJobs] = await Promise.all([getOwnerProperties(), getOwnerJobs()]);
+  const [properties, allJobs, residents] = await Promise.all([getOwnerProperties(), getOwnerJobs(), getOwnerResidents()]);
   const p = properties.find((x) => x.id === propertyId);
   if (!p) notFound();
   const jobs = allJobs.filter((j) => j.property?.id === p.id);
   const mapLink = p.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`
     : null;
+  const stats = propertyStats(p.units.map((u) => u.id), residents);
   const spent = jobs
     .filter((j) => j.status === "approved")
     .reduce((n, j) => n + j.total_cents, 0);
@@ -53,20 +55,33 @@ async function Property({ params }: { params: PageProps<"/owner/properties/[prop
       <PropertyPulse jobs={jobs} label="PROPERTY PULSE" />
 
       <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-        <h2 className="text-[15px] font-extrabold">Units</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-extrabold">Units</h2>
+          <span className="text-xs text-text-2">
+            {stats.occupancyPct === null ? "" : `${stats.occupancyPct}% occupied · ${formatCents(stats.rentCents)}/mo`}
+          </span>
+        </div>
         {p.units.length === 0 && <span className="text-sm text-text-2">No units yet.</span>}
         {p.units.map((u) => {
           const open = jobs.filter((j) => j.unit?.label === u.label && !["approved", "refunded", "cancelled"].includes(j.status)).length;
+          const res = residents.find((r) => r.unit_id === u.id && !r.moved_out_at);
           return (
-            <div key={u.id} className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
-              <span className="text-sm font-semibold">{u.label}</span>
-              <span className="text-xs text-text-2">
+            <div key={u.id} className="flex items-start justify-between gap-2 border-t border-border pt-2.5">
+              <span className="flex flex-col gap-0.5">
+                <span className="text-sm font-semibold">{u.label}</span>
+                <span className="text-xs text-text-2">
+                  {res
+                    ? `${res.full_name} · ${formatCents(res.monthly_rent_cents)}/mo${res.lease_end ? ` · lease ends ${when(res.lease_end + "T12:00:00")}` : ""}`
+                    : "Vacant"}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs text-text-2">
                 {open === 0 ? "No open repairs" : `${open} open ${open === 1 ? "repair" : "repairs"}`}
               </span>
             </div>
           );
         })}
-        <span className="text-xs text-text-3">Tenant and rent details show once rent is connected.</span>
+        <span className="text-xs text-text-3">Rent payments received show once payments are connected.</span>
       </section>
 
       <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">

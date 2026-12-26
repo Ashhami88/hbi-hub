@@ -19,11 +19,13 @@ import { cardClass } from "@/components/owner/styles";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
 import { createClient } from "@/lib/supabase/server";
+import { leasesEnding, propertyStats } from "@/lib/portfolio";
 import { formatCents, timeLeft } from "@/lib/money";
 import {
   getProName,
   getJobPhotos,
   getOwnerJobs,
+  getOwnerResidents,
   getOwnerProperties,
   type OwnerJob,
 } from "@/lib/owner-data";
@@ -42,10 +44,15 @@ const place = (j: OwnerJob) =>
 async function OwnerHome() {
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [jobs, properties] = await Promise.all([
+  const [jobs, properties, residents] = await Promise.all([
     getOwnerJobs(),
     getOwnerProperties(),
+    getOwnerResidents(),
   ]);
+  const stats = properties.map((p) => propertyStats(p.units.map((u) => u.id), residents));
+  const totalRent = stats.reduce((n, x) => n + x.rentCents, 0);
+  const rentKnown = stats.some((x) => x.occupied > 0);
+  const endingSoon = leasesEnding(residents).length;
 
   const pending = jobs.filter((j) => j.status === "awaiting_payment");
   const justPaid = recentlyPaid(jobs);
@@ -130,14 +137,22 @@ async function OwnerHome() {
       </div>
       <RequestButton />
       <PulseRing jobs={jobs} />
-      <StatStrip properties={properties.length} units={unitCount} />
+      <StatStrip
+        properties={properties.length}
+        units={unitCount}
+        rent={rentKnown ? formatCents(totalRent) : "—"}
+        events={rentKnown ? String(endingSoon) : "—"}
+      />
       <PropertyCarousel
-        properties={properties.map((p) => ({
+        properties={properties.map((p, i) => ({
           ...p,
+          occupied: stats[i].occupied,
+          occupancyPct: stats[i].occupancyPct,
+          rent: stats[i].occupied > 0 ? formatCents(stats[i].rentCents) : "—",
           openRepairs: jobs.filter((j) => j.property?.id === p.id && ["quoting", "awaiting_payment", "open", "accepted", "checked_in", "in_review", "disputed"].includes(j.status)).length,
         }))}
       />
-      <InsightsBanner jobs={jobs} />
+      <InsightsBanner jobs={jobs} leaseEnds={endingSoon} />
 
       <Section
         title="Needs your approval"

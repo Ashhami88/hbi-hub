@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { ResidentRow } from "@/lib/portfolio";
 import type {
   JobRoute,
   JobStatus,
@@ -46,6 +47,7 @@ export type OwnerProperty = {
   name: string;
   area: string;
   address: string | null;
+  photo_url: string | null;
   units: { id: string; label: string }[];
 };
 
@@ -82,7 +84,7 @@ export async function getOwnerProperties(): Promise<OwnerProperty[]> {
   const db = await createClient();
   const { data, error } = await db
     .from("properties")
-    .select("id, name, area, address, units(id, label)")
+    .select("id, name, area, address, photo_url, units(id, label)")
     .eq("owner_id", await myId(db))
     .order("name");
   if (error) throw new Error(error.message);
@@ -90,6 +92,23 @@ export async function getOwnerProperties(): Promise<OwnerProperty[]> {
     ...p,
     units: [...(p.units ?? [])].sort((a, b) => a.label.localeCompare(b.label)),
   })) as OwnerProperty[];
+}
+
+/** Residents of the signed-in owner's own units (database rule plus an explicit filter). */
+export async function getOwnerResidents(): Promise<ResidentRow[]> {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("residents")
+    .select("unit_id, full_name, monthly_rent_cents, lease_end, moved_out_at, units!inner(properties!inner(owner_id))")
+    .eq("units.properties.owner_id", await myId(db));
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({
+    unit_id: r.unit_id,
+    full_name: r.full_name,
+    monthly_rent_cents: r.monthly_rent_cents,
+    lease_end: r.lease_end,
+    moved_out_at: r.moved_out_at,
+  })) as ResidentRow[];
 }
 
 export async function getOwnerJobs(): Promise<OwnerJob[]> {
