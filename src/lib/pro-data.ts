@@ -94,6 +94,7 @@ export type MoneyLine = {
   kind: "paid" | "review" | "trip_fee" | "refunded";
   title: string;
   note: string;
+  jobTitle: string;
   amount_cents: number;
 };
 
@@ -130,6 +131,7 @@ export async function getMoneyTimeline(proId: string): Promise<MoneyLine[]> {
       kind: trip ? "trip_fee" : "paid",
       title: trip ? "Trip fee" : "Paid to you",
       note: [job?.title, row.reason].filter(Boolean).join(" · "),
+      jobTitle: job?.title ?? "Other",
       amount_cents: row.amount_cents,
     });
   }
@@ -142,6 +144,7 @@ export async function getMoneyTimeline(proId: string): Promise<MoneyLine[]> {
       note: j.review_deadline
         ? `${j.title} · pays out by ${new Date(j.review_deadline).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}`
         : j.title,
+      jobTitle: j.title,
       amount_cents: j.pro_amount_cents,
     });
   }

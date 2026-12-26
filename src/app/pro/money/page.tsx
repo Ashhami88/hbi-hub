@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Loading, guardSide } from "@/components/SideGuard";
-import { getEarningsBreakdown, getMoneyTimeline, type MoneyLine } from "@/lib/pro-data";
+import { getEarningsBreakdown, getMoneyTimeline } from "@/lib/pro-data";
 import { formatCents } from "@/lib/money";
+import { MoneyHistory } from "@/components/pro/MoneyHistory";
 
 export default function Page() {
   return (
@@ -9,23 +10,6 @@ export default function Page() {
       <Money />
     </Suspense>
   );
-}
-
-const dot: Record<MoneyLine["kind"], string> = {
-  paid: "bg-good",
-  trip_fee: "bg-good",
-  review: "bg-warn",
-  refunded: "bg-text-3",
-};
-
-function when(iso: string) {
-  return new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "America/New_York",
-  });
 }
 
 async function Money() {
@@ -66,39 +50,7 @@ async function Money() {
         Pending covers jobs you accepted and jobs in the owner&apos;s 48-hour
         review. Money only counts as available after the owner approves.
       </p>
-      {lines.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-surface p-5 text-center text-sm text-text-2">
-          Nothing here yet. When you finish a job, it shows up here from
-          review to paid.
-        </div>
-      ) : (
-        <ol className="flex flex-col" aria-label="Money timeline">
-          {lines.map((l) => (
-            <li
-              key={l.key}
-              className="flex items-start gap-3 border-t border-border py-3"
-            >
-              <span
-                aria-hidden="true"
-                className={`mt-1.5 size-2 shrink-0 rounded-full ${dot[l.kind]}`}
-              />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[15px] font-bold">{l.title}</span>
-                <span className="text-xs text-text-2">
-                  {l.note ? `${l.note} · ` : ""}
-                  {when(l.at)}
-                </span>
-              </span>
-              <span
-                className={`text-[15px] font-extrabold ${l.kind === "review" ? "" : "text-good-text"}`}
-              >
-                {l.kind === "review" ? "" : "+"}
-                {formatCents(l.amount_cents)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <MoneyHistory lines={lines} />
     </div>
   );
 }
