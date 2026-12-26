@@ -8,6 +8,7 @@ import { acceptOffer, declineOffer, type ActionState } from "@/app/pro/actions";
 import { issueLabel, tierDeadline, tierLabel } from "@/config/repairs";
 import { formatCents } from "@/lib/money";
 import type { Offer } from "@/lib/pro-data";
+import { areaMatchLabel, type AreaMatchStatus } from "@/config/serviceArea";
 
 const box = "flex flex-col gap-1 rounded-xl bg-bg p-3";
 const label = "text-xs text-text-2";
@@ -20,10 +21,12 @@ export function OfferCard({
   offer,
   expirySeconds,
   moreWaiting,
+  areaMatch = "unknown",
 }: {
   offer: Offer;
   expirySeconds: number;
   moreWaiting: number;
+  areaMatch?: AreaMatchStatus;
 }) {
   const router = useRouter();
   const [left, setLeft] = useState(expirySeconds);
@@ -108,7 +111,7 @@ export function OfferCard({
         </span>
       </div>
 
-      <div className="flex flex-col gap-3.5 rounded-[18px] border border-accent bg-surface p-[18px]">
+      <div className="flex flex-col gap-3.5 glass rounded-[20px] border border-accent/70 p-[18px]">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
@@ -139,11 +142,28 @@ export function OfferCard({
             </span>
           </div>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <span className={label}>Area</span>
           <span className="text-sm font-semibold">
             {offer.area || "Area shows soon"}
           </span>
+          {areaMatch !== "unknown" && (
+            <span
+              className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                areaMatch === "within"
+                  ? "border-good text-good-text"
+                  : areaMatch === "outside"
+                    ? "border-warn text-warn"
+                    : "border-border text-text-2"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${areaMatch === "within" ? "bg-good" : areaMatch === "outside" ? "bg-warn" : "bg-text-3"}`}
+              />
+              {areaMatchLabel[areaMatch]}
+            </span>
+          )}
           <span className="text-xs text-text-2">
             Exact address shows after you accept
           </span>

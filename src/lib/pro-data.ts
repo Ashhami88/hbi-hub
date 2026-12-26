@@ -147,3 +147,14 @@ export async function getMoneyTimeline(proId: string): Promise<MoneyLine[]> {
   }
   return lines.sort((a, b) => (a.at < b.at ? 1 : -1));
 }
+
+/** The general service area(s) the pro typed into their own profile. No location tracking. */
+export async function getMyServiceArea(proId: string): Promise<string> {
+  const db = await createClient();
+  const { data } = await db
+    .from("pro_profiles")
+    .select("area")
+    .eq("user_id", proId)
+    .maybeSingle();
+  return data?.area ?? "";
+}

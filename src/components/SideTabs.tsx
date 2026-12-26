@@ -95,7 +95,7 @@ export function BottomTabsView({
   return (
     <nav
       aria-label={`${side.title} tabs`}
-      className="sticky bottom-0 grid border-t border-border bg-bg px-2 pt-1.5 pb-3.5"
+      className="sticky bottom-0 grid border-t border-accent/30 bg-bg/90 px-2 pt-1.5 pb-3.5 backdrop-blur-md"
       style={{
         gridTemplateColumns: `repeat(${side.tabs.length}, minmax(0, 1fr))`,
       }}
@@ -108,12 +108,16 @@ export function BottomTabsView({
             key={t.id}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-bold ${
+            className={`flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-bold ${
               on ? "text-accent" : "text-text-3"
             }`}
           >
             <Icon aria-hidden="true" size={22} strokeWidth={2} />
             {t.label}
+            <span
+              aria-hidden="true"
+              className={`size-1 rounded-full ${on ? "bg-accent" : "bg-transparent"}`}
+            />
           </Link>
         );
       })}

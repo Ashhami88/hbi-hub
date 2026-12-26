@@ -8,7 +8,8 @@ import { AutoRefresh } from "@/components/pro/AutoRefresh";
 import { OfferCard } from "@/components/pro/OfferCard";
 import { earnedThisWeek, statusLabel } from "@/config/repairs";
 import { formatCents } from "@/lib/money";
-import { getMyJobs, getOpenOffers } from "@/lib/pro-data";
+import { getMyJobs, getMyServiceArea, getOpenOffers } from "@/lib/pro-data";
+import { serviceAreaMatch } from "@/config/serviceArea";
 import { createClient } from "@/lib/supabase/server";
 
 export default function Page() {
@@ -28,10 +29,11 @@ async function Offers() {
   const { user, blocked } = await guardSide("pro");
   if (!user) return blocked;
   const db = await createClient();
-  const [offers, jobs, settings] = await Promise.all([
+  const [offers, jobs, settings, myArea] = await Promise.all([
     getOpenOffers(),
     getMyJobs(user.id),
     db.from("app_settings").select("offer_expiry_seconds").single(),
+    getMyServiceArea(user.id),
   ]);
   const active = jobs.filter(
     (j) => j.status === "accepted" || j.status === "checked_in",
@@ -137,6 +139,7 @@ async function Offers() {
           offer={offer}
           expirySeconds={settings.data?.offer_expiry_seconds ?? 120}
           moreWaiting={offers.length - 1}
+          areaMatch={serviceAreaMatch(myArea, offer.area).status}
         />
       ) : (
         <div className="mt-6 flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface p-6 text-center">

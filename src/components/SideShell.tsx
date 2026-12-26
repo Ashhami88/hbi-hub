@@ -81,15 +81,22 @@ export function SideShell({
     );
   }
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col">
-      <AppHeader title={side.title} extra={header} />
+    <div
+      className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${role === "pro" ? "hub-dark" : ""}`}
+      style={
+        role === "pro"
+          ? { background: "radial-gradient(120% 50% at 50% 0%, #14213d 0%, #070b14 55%, #000 100%)" }
+          : undefined
+      }
+    >
+      <AppHeader title={side.title} extra={header} hub={role === "pro"} />
       {side.tabStyle === "top" &&
         (topTabs ?? (
           <Suspense fallback={<TopTabsView role={role} />}>
             <TopTabs role={role} />
           </Suspense>
         ))}
-      <main className="flex flex-1 flex-col px-5 pb-6">{children}</main>
+      <main className="flex flex-1 flex-col px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">{children}</main>
       {bottom}
     </div>
   );
