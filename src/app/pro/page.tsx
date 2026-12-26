@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { AutoRefresh } from "@/components/pro/AutoRefresh";
+import { Avatar } from "@/components/Avatar";
+import { getMyAvatarUrl } from "@/lib/pro-avatar";
 import { OffersActiveSwitch } from "@/components/pro/OffersActiveSwitch";
 import { OfferCard } from "@/components/pro/OfferCard";
 
@@ -22,12 +24,13 @@ async function Offers() {
   const { user, blocked } = await guardSide("pro");
   if (!user) return blocked;
   const db = await createClient();
-  const [offers, jobs, settings, myArea, earn] = await Promise.all([
+  const [offers, jobs, settings, myArea, earn, avatarUrl] = await Promise.all([
     getOpenOffers(),
     getMyJobs(user.id),
     db.from("app_settings").select("offer_expiry_seconds").single(),
     getMyServiceArea(user.id),
     getEarningsBreakdown(user.id),
+    getMyAvatarUrl(user.id),
   ]);
   const active = jobs.filter(
     (j) => j.status === "accepted" || j.status === "checked_in",
@@ -47,7 +50,9 @@ async function Offers() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <section className="flex flex-col gap-0.5 pt-1">
+      <section className="flex items-center gap-3 pt-1">
+        <Avatar url={avatarUrl} name={user.fullName} size={52} />
+        <div className="flex flex-col gap-0.5">
         <h1 className="text-2xl font-extrabold">
           {greeting}
           {first ? (
@@ -57,6 +62,7 @@ async function Offers() {
           ) : null}
         </h1>
         <span className="text-[13px] text-text-2">Pro Portal</span>
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-2.5">

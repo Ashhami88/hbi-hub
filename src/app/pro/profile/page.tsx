@@ -3,6 +3,8 @@ import { BadgeCheck, BriefcaseBusiness, MapPin, Star } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { ProProfileForm, type ProProfileFormValues } from "@/components/pro/ProProfileForm";
 import { createClient } from "@/lib/supabase/server";
+import { AvatarUpload } from "@/components/pro/AvatarUpload";
+import { getMyAvatarUrl } from "@/lib/pro-avatar";
 
 type ProProfile = ProProfileFormValues & {
   email: string;
@@ -57,6 +59,7 @@ async function Profile() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("") || "P";
+  const avatarUrl = await getMyAvatarUrl(user.id);
   const checked = [
     [profile.license_checked, "License checked"],
     [profile.insured, "Insurance checked"],
@@ -65,11 +68,9 @@ async function Profile() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2 pb-3">
-      <section className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
-        <div aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-lg font-extrabold text-accent">
-          {initials}
-        </div>
-        <div className="flex min-w-0 flex-col gap-0.5">
+      <section className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+        <AvatarUpload url={avatarUrl} name={profile.full_name} />
+        <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">
           <h1 className="truncate text-xl font-extrabold">{profile.full_name || "Your profile"}</h1>
           <span className="text-xs text-text-2">HBI Pro · Work profile</span>
           {profile.email && <span className="truncate text-xs text-text-2">{profile.email}</span>}
