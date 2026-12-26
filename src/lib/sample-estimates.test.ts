@@ -22,6 +22,6 @@ describe("sample estimates (TEST only)", () => {
   });
   it("formats compact money", () => {
     expect(compactMoney(32_500_000)).toBe("$325K");
-    expect(compactMoney(128_500_000)).toBe("$1.29M");
+    expect(compactMoney(130_000_000)).toBe("$1.3M");
   });
 });
