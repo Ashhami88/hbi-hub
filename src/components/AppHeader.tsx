@@ -30,11 +30,12 @@ export function AppHeader({
               </span>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             {extra}
+            <ThemeToggle />
           </div>
         </div>
-        <div className="opacity-70">
+        <div className="night-only opacity-70">
           <Skyline />
         </div>
       </header>

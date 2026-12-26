@@ -82,12 +82,7 @@ export function SideShell({
   }
   return (
     <div
-      className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${role === "pro" ? "hub-dark" : ""}`}
-      style={
-        role === "pro"
-          ? { background: "radial-gradient(120% 50% at 50% 0%, #14213d 0%, #070b14 55%, #000 100%)" }
-          : undefined
-      }
+      className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${role === "pro" ? "hub" : ""}`}
     >
       <AppHeader title={side.title} extra={header} hub={role === "pro"} />
       {side.tabStyle === "top" &&

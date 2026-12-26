@@ -122,8 +122,11 @@ body {
   .cl { animation: none; }
 }
 
-/* Pro side uses the HBI Hub Reimagined look, always dark. */
-.hub-dark {
+/* Pro side uses the HBI Hub Reimagined look: midnight in dark mode, warm ivory in light mode. */
+.hub {
+  color: var(--text);
+}
+:root:not([data-theme="light"]) .hub {
   --text: #fff;
   --text-2: rgba(255, 255, 255, 0.72);
   --text-3: rgba(255, 255, 255, 0.5);
@@ -132,5 +135,48 @@ body {
   --border: #2a2f3d;
   --accent: #e8b84a;
   --good-text: #4ade80;
-  color: var(--text);
+  background: radial-gradient(120% 50% at 50% 0%, #14213d 0%, #070b14 55%, #000 100%);
+}
+:root[data-theme="light"] .hub {
+  --text: #1b2233;
+  --text-2: #5b6272;
+  --text-3: #686f80;
+  --bg: #fbf7ee;
+  --surface: #ffffff;
+  --surface-2: #f3ead2;
+  --border: #e6dcc3;
+  --accent: #8a6212;
+  background: radial-gradient(120% 50% at 50% 0%, #fff3d0 0%, #fbf7ee 55%, #f6efde 100%);
+}
+/* Glass cards turn into soft white cards in light mode. */
+:root[data-theme="light"] .hub .glass {
+  --text: #1b2233;
+  --text-2: #5b6272;
+  --text-3: #686f80;
+  --bg: #fbf7ee;
+  --surface: #ffffff;
+  --border: #e6dcc3;
+  --accent: #8a6212;
+  background: #ffffff;
+  backdrop-filter: none;
+  box-shadow: 0 2px 14px rgba(201, 150, 42, 0.18);
+}
+/* The night skyline only belongs in dark mode. */
+:root[data-theme="light"] .hub .night-only {
+  display: none;
+}
+
+/* Sun and moon corner icon (the theme switch). Slow glow, off for reduced motion. */
+@keyframes moon-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes sun-glow {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.moon-halo { animation: moon-glow 6s ease-in-out infinite; }
+.sun-halo { transform-origin: center; animation: sun-glow 8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .moon-halo, .sun-halo { animation: none; }
 }

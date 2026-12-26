@@ -44,7 +44,7 @@ export function AvatarUpload({ url, name }: { url: string | null; name: string }
           <button
             type="submit"
             disabled={pending}
-            className="h-11 rounded-xl bg-accent px-4 text-sm font-extrabold text-black disabled:opacity-60"
+            className="h-11 rounded-xl bg-accent px-4 text-sm font-extrabold text-bg disabled:opacity-60"
           >
             {pending ? "Saving…" : "Save"}
           </button>
