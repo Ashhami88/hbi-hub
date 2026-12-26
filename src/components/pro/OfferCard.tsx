@@ -134,6 +134,9 @@ export function OfferCard({
           <div className={box}>
             <span className={label}>You earn</span>
             <span className="text-2xl font-extrabold text-accent">{pay}</span>
+            <span className="text-[11px] leading-tight text-text-2">
+              100% of the job price. No HBI fee comes out of your pay.
+            </span>
           </div>
           <div className={box}>
             <span className={label}>Timing</span>
