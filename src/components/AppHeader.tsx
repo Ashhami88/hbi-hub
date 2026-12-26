@@ -10,6 +10,7 @@ export function AppHeader({
   extra,
   hub = false,
   showTheme = true,
+  skylineSrc,
 }: {
   title: string;
   extra?: React.ReactNode;
@@ -17,6 +18,8 @@ export function AppHeader({
   hub?: boolean;
   /** The sun/moon switch. The Owner home keeps it in Settings instead. */
   showTheme?: boolean;
+  /** A night-skyline photo for the strip under the header (Owner). Falls back to the drawn skyline. */
+  skylineSrc?: string;
 }) {
   if (hub) {
     return (
@@ -38,8 +41,20 @@ export function AppHeader({
             {showTheme && <ThemeToggle />}
           </div>
         </div>
-        <div className="night-only opacity-70">
-          <Skyline />
+        <div className="night-only">
+          {skylineSrc ? (
+            <div
+              aria-hidden
+              className="h-[96px] w-full bg-cover bg-center"
+              style={{
+                backgroundImage: `linear-gradient(to bottom, rgba(7,11,20,0) 55%, #070b14 100%), url(${skylineSrc})`,
+              }}
+            />
+          ) : (
+            <div className="opacity-70">
+              <Skyline />
+            </div>
+          )}
         </div>
       </header>
     );
