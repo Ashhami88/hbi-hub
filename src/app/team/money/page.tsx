@@ -11,6 +11,8 @@ import { shortDate } from "@/config/tenant";
 import { formatCents } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { MoneyLog } from "@/components/team/MoneyLog";
+import { JobBreakdown } from "@/components/team/JobBreakdown";
+import { loadJobBreakdown } from "@/app/team/money/actions";
 
 export default function Page() {
   return (
@@ -43,6 +45,7 @@ async function Money() {
   const { user, blocked } = await guardTeamTab("money");
   if (!user) return blocked;
   const db = await createClient();
+  const jobBreakdown = await loadJobBreakdown();
   const [log, rent, feeRows] = await Promise.all([
     db.rpc("money_log", { p_limit: 2000 }),
     db.rpc("rent_roll"),
@@ -86,6 +89,7 @@ async function Money() {
       </div>
 
       <MoneyLog rows={rows} />
+      <JobBreakdown rows={jobBreakdown} />
 
       <section className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">

@@ -16,6 +16,7 @@ const kindOptions: { value: "all" | Kind; label: string }[] = [
   { value: "pay_pro", label: "Pro payout" },
   { value: "refund_owner", label: "Owner refund" },
   { value: "trip_fee_to_pro", label: "Trip fee" },
+  { value: "processing_cost", label: "Processing cost (est.)" },
 ];
 
 const flowFor = (kind: Kind) => {
@@ -23,6 +24,7 @@ const flowFor = (kind: Kind) => {
   if (kind === "hbi_fee") return { direction: "in" as const, label: "IN · HBI fee income" };
   if (kind === "pay_pro") return { direction: "out" as const, label: "OUT · pro payout" };
   if (kind === "refund_owner") return { direction: "out" as const, label: "OUT · owner refund" };
+  if (kind === "processing_cost") return { direction: "out" as const, label: "OUT · est. processing cost (HBI expense)" };
   return { direction: "out" as const, label: "OUT · trip fee to pro" };
 };
 
@@ -114,16 +116,18 @@ export function MoneyLog({ rows }: { rows: MoneyRow[] }) {
         </label>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         <SummaryStat label="Owner funds received · held" value={summary?.owner_funds_in} loading={summaryLoading} />
         <SummaryStat label="HBI fees" value={summary?.hbi_fees} loading={summaryLoading} />
         <SummaryStat label="Paid to pros" value={summary?.paid_to_pros} loading={summaryLoading} />
         <SummaryStat label="Refunds" value={summary?.refunds} loading={summaryLoading} />
         <SummaryStat label="Trip fees to pros" value={summary?.trip_fees} loading={summaryLoading} />
         <SummaryStat label="Still held at period end" value={summary?.held_at_end} loading={summaryLoading} />
+        <SummaryStat label="Processing cost (est.)" value={summary?.processing_costs} loading={summaryLoading} />
+        <SummaryStat label="HBI net (fees − processing)" value={summary?.hbi_net} loading={summaryLoading} />
       </div>
       <p className="text-xs leading-snug text-text-2">
-        Held funds are not HBI income. The held balance is cumulative through the selected period end. This sample ledger is not a bank reconciliation.
+        Held funds are not HBI income. The held balance is cumulative through the selected period end. Processing cost is a test estimate (2.9% + 30¢) paid by HBI, never deducted from pros. This sample ledger is not a bank reconciliation.
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">

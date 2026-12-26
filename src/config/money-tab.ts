@@ -1,6 +1,6 @@
 /** Money tab sums (spec 2.2 Bookkeeper). Test money only until Phase 3. */
 export type Kind =
-  "hold" | "pay_pro" | "hbi_fee" | "refund_owner" | "trip_fee_to_pro";
+  "hold" | "pay_pro" | "hbi_fee" | "refund_owner" | "trip_fee_to_pro" | "processing_cost";
 export type MoneyRow = {
   id: number;
   created_at: string;
@@ -23,6 +23,7 @@ export const kindLabel: Record<Kind, string> = {
   hbi_fee: "HBI fee",
   refund_owner: "Refund to owner",
   trip_fee_to_pro: "Trip fee to pro",
+  processing_cost: "Processing cost (est.)",
 };
 
 export function moneyTotals(rows: MoneyRow[]) {
