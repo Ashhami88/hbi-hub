@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { PropertyPulse } from "@/components/owner/PropertyPulse";
-import { getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
+import { FinancialsForm } from "@/components/owner/FinancialsForm";
+import { getOwnerFinancials, getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
 import { propertyStats } from "@/lib/portfolio";
 import { formatCents } from "@/lib/money";
 import { statusLabel } from "@/config/repairs";
@@ -24,7 +25,12 @@ async function Property({ params }: { params: PageProps<"/owner/properties/[prop
   const { propertyId } = await params;
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [properties, allJobs, residents] = await Promise.all([getOwnerProperties(), getOwnerJobs(), getOwnerResidents()]);
+  const [properties, allJobs, residents, finances] = await Promise.all([
+    getOwnerProperties(),
+    getOwnerJobs(),
+    getOwnerResidents(),
+    getOwnerFinancials(),
+  ]);
   const p = properties.find((x) => x.id === propertyId);
   if (!p) notFound();
   const jobs = allJobs.filter((j) => j.property?.id === p.id);
@@ -83,6 +89,8 @@ async function Property({ params }: { params: PageProps<"/owner/properties/[prop
         })}
         <span className="text-xs text-text-3">Rent payments received show once payments are connected.</span>
       </section>
+
+      <FinancialsForm propertyId={p.id} fin={finances[p.id] ?? null} />
 
       <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
         <div className="flex items-baseline justify-between">

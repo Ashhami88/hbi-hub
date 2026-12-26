@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Building2, ChevronRight, Home, MapPin, Newspaper, Radar, Map as MapIcon, Sparkles, TrendingUp, Users, Wrench } from "lucide-react";
-import { SAMPLE_GROWTH_PCT, sampleTrend } from "@/lib/sample-estimates";
+import { Building2, ChevronRight, Home, MapPin, Newspaper, Radar, Map as MapIcon, Sparkles, Landmark, Users, Wrench } from "lucide-react";
 
 const box = "rounded-2xl border border-border bg-surface";
 
@@ -78,39 +77,32 @@ export function PortfolioTiles({
   );
 }
 
-/** TEST estimate: made-up value, growth line. Clearly labeled. */
-export function PortfolioValue({ totalValueCents }: { totalValueCents: number }) {
-  const pts = sampleTrend(totalValueCents);
-  const min = Math.min(...pts);
-  const max = Math.max(...pts);
-  const w = 160;
-  const h = 56;
-  const path = pts
-    .map((v, i) => `${i === 0 ? "M" : "L"}${((i / (pts.length - 1)) * w).toFixed(1)},${(h - 4 - ((v - min) / (max - min || 1)) * (h - 8)).toFixed(1)}`)
-    .join(" ");
+/** Total of the values the owner typed in. Shows source and date; no growth line until a real source is connected. */
+export function PortfolioValue({
+  totalValueCents,
+  counted,
+  of,
+  oldestAsOf,
+}: {
+  totalValueCents: number;
+  counted: number;
+  of: number;
+  oldestAsOf: string;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-signal bg-surface p-3.5">
-      <span
-        aria-hidden
-        className="flex size-[58px] shrink-0 items-center justify-center rounded-full border-[3px] border-accent"
-      >
-        <TrendingUp size={24} className="text-accent" />
+    <div className="flex items-center gap-3 rounded-2xl border border-accent/50 bg-surface p-4">
+      <span aria-hidden className="flex size-[58px] shrink-0 items-center justify-center rounded-full border-[3px] border-accent">
+        <Landmark size={24} className="text-accent" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[13px] text-text-2">Portfolio Value (Est.)</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-[13px] text-text-2">Portfolio Value (owner entered)</span>
         <span className="text-[26px] leading-none font-extrabold text-accent">
           ${Math.round(totalValueCents / 100).toLocaleString("en-US")}
         </span>
-        <span className="mt-1 flex items-center gap-1.5">
-          <span className="rounded-full bg-good/20 px-2 py-0.5 text-[11px] font-bold text-good-text">
-            ▲ +{SAMPLE_GROWTH_PCT}% (12 mo)
-          </span>
-          <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[10px] font-extrabold text-warn">TEST estimate</span>
+        <span className="text-[11px] leading-snug text-text-3">
+          {counted} of {of} {of === 1 ? "property" : "properties"} · oldest value from {oldestAsOf}. Not a verified market value.
         </span>
       </span>
-      <svg aria-hidden viewBox={`0 0 ${w} ${h}`} className="hidden h-14 w-[34%] shrink-0 min-[380px]:block">
-        <path d={path} fill="none" stroke="var(--signal)" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
     </div>
   );
 }
@@ -143,33 +135,62 @@ type Card = {
   unitCount: number;
   occupied: number;
   occupancyPct: number | null;
-  rent: string;
-  rentCents: number;
   openRepairs: number;
-  est: { low: string; high: string; returnPct: number } | null;
+  money: {
+    rent: string;
+    rentYear: string;
+    value: string | null;
+    valueNote: string | null;
+    mortgage: string | null;
+    equity: string | null;
+    repairsYear: string;
+    otherCosts: string | null;
+    expensesYear: string;
+  };
 };
 
-/** A property card in the new look: photo, tag, units, then three numbers. */
+const Add = () => <span className="text-[13px] font-bold text-accent">Add</span>;
+
+function Row({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 text-[14px]">
+      <span className="text-text-2">{label}</span>
+      <span className={strong ? "text-[16px] font-extrabold" : "font-bold"}>{value}</span>
+    </div>
+  );
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5 border-t border-border pt-4">
+      <span className="text-[11px] font-extrabold tracking-[1.4px] text-text-2">{title}</span>
+      {children}
+    </div>
+  );
+}
+
+/** A property card in the new look. Real or owner-entered numbers only; a missing number says "Add". */
 export function PropertyCard({ p }: { p: Card }) {
   const tag =
     p.occupancyPct === null ? null : p.occupied === 0 ? "Vacant" : p.occupied === p.unitCount ? "Occupied" : "Partly occupied";
+  const m = p.money;
   return (
-    <Link href={`/owner/properties/${p.id}`} className={`${box} flex flex-col gap-3 border-accent/40 p-3`}>
-      <div className="flex gap-3">
+    <section className={`${box} flex flex-col gap-4 border-accent/40 p-4`}>
+      <Link href={`/owner/properties/${p.id}`} className="flex gap-3">
         {p.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.photo_url} alt="" className="h-[88px] w-[120px] shrink-0 rounded-xl border border-accent/40 object-cover" />
+          <img src={p.photo_url} alt="" className="h-[92px] w-[124px] shrink-0 rounded-xl border border-accent/40 object-cover" />
         ) : (
           <span
             aria-hidden
-            className="flex h-[88px] w-[120px] shrink-0 items-center justify-center rounded-xl border border-accent/40"
+            className="flex h-[92px] w-[124px] shrink-0 items-center justify-center rounded-xl border border-accent/40"
             style={{ background: "linear-gradient(160deg, #1a2b52, #0b1226)" }}
           >
             <Building2 size={40} className="text-accent" />
           </span>
         )}
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[18px] leading-tight font-extrabold">{p.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="truncate text-[19px] leading-tight font-extrabold">{p.name}</span>
           {p.area && (
             <span className="flex items-center gap-1 text-[13px] text-text-2">
               <MapPin aria-hidden size={14} className="text-accent" />
@@ -190,27 +211,34 @@ export function PropertyCard({ p }: { p: Card }) {
           </span>
         </span>
         <ChevronRight aria-hidden size={22} className="self-center text-accent" />
-      </div>
-      <div className="grid grid-cols-3 divide-x divide-border border-t border-border pt-2.5 text-center">
-        <span className="flex flex-col">
-          <span className="text-[15px] leading-tight font-extrabold">{p.est ? `${p.est.low}–${p.est.high.replace("$", "")}` : "—"}</span>
-          <span className="text-[11px] text-text-2">Est. Value</span>
-        </span>
-        <span className="flex flex-col">
-          <span className="text-[15px] leading-tight font-extrabold">{p.rent}</span>
-          <span className="text-[11px] text-text-2">Monthly Rent</span>
-        </span>
-        <span className="flex flex-col">
-          <span className="text-[15px] leading-tight font-extrabold text-good-text">{p.est ? `${p.est.returnPct}%` : "—"}</span>
-          <span className="text-[11px] text-text-2">Return (Est.)</span>
-        </span>
-      </div>
-      <div className="flex items-center justify-between text-[12px] text-text-2">
-        <span>
-          {p.openRepairs === 0 ? "No open repairs" : `${p.openRepairs} open ${p.openRepairs === 1 ? "repair" : "repairs"}`}
-        </span>
-        {p.est && <span className="font-bold text-warn">Value and return: TEST estimate</span>}
-      </div>
-    </Link>
+      </Link>
+
+      <Block title="INCOME">
+        <Row label="Monthly rent" value={m.rent} strong />
+        <Row label="Rent per year" value={m.rentYear} />
+        <Row label="Occupancy" value={p.occupancyPct === null ? "—" : `${p.occupancyPct}%`} />
+      </Block>
+
+      <Block title="VALUE AND EQUITY">
+        <Row label="Estimated value" value={m.value ?? <Add />} strong />
+        {m.valueNote && <span className="-mt-1.5 text-[11px] text-text-3">{m.valueNote}</span>}
+        <Row label="Mortgage balance" value={m.mortgage ?? <Add />} />
+        <Row label="Potential equity" value={m.equity ?? <span className="text-[13px] text-text-3">Needs value + mortgage</span>} />
+      </Block>
+
+      <Block title="EXPENSES THIS YEAR">
+        <Row label="Repairs paid" value={m.repairsYear} />
+        <Row label="Other yearly costs" value={m.otherCosts ?? <Add />} />
+        <Row label="Total so far" value={m.expensesYear} strong />
+      </Block>
+
+      <Link
+        href={`/owner/properties/${p.id}`}
+        className="flex items-center justify-between rounded-xl border border-border bg-bg px-3.5 py-3 text-[13px] font-bold"
+      >
+        <span>{p.openRepairs === 0 ? "No open repairs" : `${p.openRepairs} open ${p.openRepairs === 1 ? "repair" : "repairs"}`}</span>
+        <span className="text-accent">Details and your numbers ›</span>
+      </Link>
+    </section>
   );
 }

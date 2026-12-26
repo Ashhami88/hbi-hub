@@ -9,9 +9,9 @@ import {
   ViewPills,
 } from "@/components/owner/PropertiesTop";
 import { formatCents } from "@/lib/money";
-import { getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
+import { getOwnerFinancials, getOwnerJobs, getOwnerProperties, getOwnerResidents } from "@/lib/owner-data";
 import { propertyStats } from "@/lib/portfolio";
-import { compactMoney, sampleEstimate } from "@/lib/sample-estimates";
+import { repairsPaidInYear, summarize } from "@/lib/financials";
 
 export default function Page() {
   return (
@@ -25,33 +25,46 @@ const open = new Set(["quoting", "awaiting_payment", "open", "accepted", "checke
 
 /**
  * Properties tab ("Property Intelligence"). Counts, rent and occupancy are real.
- * Value, return and the neighborhood card are TEST samples and are labeled that way.
+ * Value, mortgage and other costs are typed in by the owner. The neighborhood card is a TEST sample and says so.
  */
 async function Properties() {
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [properties, jobs, residents] = await Promise.all([
+  const [properties, jobs, residents, finances] = await Promise.all([
     getOwnerProperties(),
     getOwnerJobs(),
     getOwnerResidents(),
+    getOwnerFinancials(),
   ]);
+  const year = Number(new Date().toLocaleDateString("en-US", { year: "numeric", timeZone: "America/New_York" }));
 
   const cards = properties.map((p) => {
-    const s = propertyStats(p.units.map((u) => u.id), residents);
-    const est = sampleEstimate(p.id, s.rentCents);
+    const st = propertyStats(p.units.map((u) => u.id), residents);
+    const mine = jobs.filter((j) => j.property?.id === p.id);
+    const sum = summarize({ rentCents: st.rentCents, fin: finances[p.id] ?? null, repairsYearCents: repairsPaidInYear(mine, year) });
+    const dash = (c: number | null) => (c === null ? null : formatCents(c));
     return {
       id: p.id,
       name: p.name,
       area: p.area,
       photo_url: p.photo_url,
       unitCount: p.units.length,
-      occupied: s.occupied,
-      occupancyPct: s.occupancyPct,
-      rent: s.occupied > 0 ? formatCents(s.rentCents) : "—",
-      rentCents: s.rentCents,
-      openRepairs: jobs.filter((j) => j.property?.id === p.id && open.has(j.status)).length,
-      est: est ? { low: compactMoney(est.lowCents), high: compactMoney(est.highCents), returnPct: est.returnPct } : null,
-      valueCents: est?.valueCents ?? 0,
+      occupied: st.occupied,
+      occupancyPct: st.occupancyPct,
+      openRepairs: mine.filter((j) => open.has(j.status)).length,
+      money: {
+        rent: st.occupied > 0 ? formatCents(st.rentCents) : "—",
+        rentYear: st.occupied > 0 ? formatCents(sum.yearlyRentCents) : "—",
+        value: dash(sum.valueCents),
+        valueNote: sum.valueCents !== null ? `${finances[p.id]?.est_value_source} · as of ${sum.valueAsOf}` : null,
+        mortgage: dash(sum.mortgageCents),
+        equity: dash(sum.equityCents),
+        repairsYear: formatCents(sum.repairsYearCents),
+        otherCosts: dash(sum.otherCostsCents),
+        expensesYear: formatCents(sum.expensesYearCents),
+      },
+      valueCents: sum.valueCents ?? 0,
+      valueAsOf: sum.valueAsOf,
     };
   });
 
@@ -59,14 +72,18 @@ async function Properties() {
   const occupiedUnits = cards.reduce((n, c) => n + c.occupied, 0);
   const occupancyPct = units ? Math.round((occupiedUnits / units) * 100) : null;
   const openRepairs = cards.reduce((n, c) => n + c.openRepairs, 0);
-  const totalValue = cards.reduce((n, c) => n + c.valueCents, 0);
+  const withValue = cards.filter((c) => c.valueCents > 0);
+  const totalValue = withValue.reduce((n, c) => n + c.valueCents, 0);
+  const oldestAsOf = withValue.map((c) => c.valueAsOf ?? "").sort()[0] ?? "";
 
   return (
-    <div className="flex flex-col gap-3.5 pt-2">
+    <div className="flex flex-col gap-4 pt-2">
       <PropertiesHero />
       <ViewPills />
       <PortfolioTiles properties={cards.length} units={units} occupancyPct={occupancyPct} openRepairs={openRepairs} />
-      {totalValue > 0 && <PortfolioValue totalValueCents={totalValue} />}
+      {totalValue > 0 && (
+        <PortfolioValue totalValueCents={totalValue} counted={withValue.length} of={cards.length} oldestAsOf={oldestAsOf} />
+      )}
       <NeighborhoodSample />
       <h2 className="pt-1 text-xl font-extrabold">My Properties</h2>
       {cards.length === 0 ? (

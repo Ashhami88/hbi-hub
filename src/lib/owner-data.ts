@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { ResidentRow } from "@/lib/portfolio";
+import type { PropertyFinancials } from "@/lib/financials";
 import type {
   JobRoute,
   JobStatus,
@@ -109,6 +110,21 @@ export async function getOwnerResidents(): Promise<ResidentRow[]> {
     lease_end: r.lease_end,
     moved_out_at: r.moved_out_at,
   })) as ResidentRow[];
+}
+
+/** The owner's own typed-in property numbers, by property id. The database only returns rows for their own properties. */
+export async function getOwnerFinancials(): Promise<Record<string, PropertyFinancials>> {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("property_financials")
+    .select(
+      "property_id, purchase_price_cents, purchase_date, mortgage_balance_cents, est_value_cents, est_value_as_of, est_value_source, other_costs_yearly_cents, properties!inner(owner_id)",
+    )
+    .eq("properties.owner_id", await myId(db));
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(
+    (data ?? []).map((r) => [r.property_id as string, r as unknown as PropertyFinancials]),
+  );
 }
 
 export async function getOwnerJobs(): Promise<OwnerJob[]> {

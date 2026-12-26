@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { parseDollars } from "@/lib/financials";
 import { issues, problemReasons, routes, tiers } from "@/config/repairs";
 
 /**
@@ -212,4 +213,39 @@ export async function rateProAction(
   if (error) return { error: friendly(error.message) };
   refreshOwner();
   return { done: "Thanks. Your rating helps other owners pick pros." };
+}
+
+/** Save the owner's own numbers for a property (value, mortgage, yearly costs). Only that property's owner can. */
+export async function savePropertyFinancials(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const propertyId = String(formData.get("propertyId") ?? "");
+  const read = (name: string) => parseDollars(String(formData.get(name) ?? ""));
+  const purchase = read("purchase");
+  const mortgage = read("mortgage");
+  const value = read("value");
+  const other = read("other");
+  if ([purchase, mortgage, value, other].includes("bad"))
+    return { error: "Use plain dollar amounts, like 325000." };
+  const date = (name: string) => {
+    const v = String(formData.get(name) ?? "").trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  };
+  const valueAsOf = date("valueAsOf");
+  if (value !== null && !valueAsOf) return { error: "Add the date your value is from." };
+  const db = await createClient();
+  const { error } = await db.rpc("set_property_financials", {
+    p_property: propertyId,
+    p_purchase_price_cents: purchase as number | null,
+    p_purchase_date: date("purchaseDate"),
+    p_mortgage_balance_cents: mortgage as number | null,
+    p_est_value_cents: value as number | null,
+    p_est_value_as_of: valueAsOf,
+    p_est_value_source: String(formData.get("source") ?? "").slice(0, 120),
+    p_other_costs_yearly_cents: other as number | null,
+  });
+  if (error) return { error: friendly(error.message) };
+  refreshOwner();
+  return { done: "Saved." };
 }
