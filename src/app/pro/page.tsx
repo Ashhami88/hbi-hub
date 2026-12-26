@@ -38,32 +38,47 @@ async function Offers() {
   );
   const offer = offers[0];
   const week = earnedThisWeek(jobs);
+  const done = jobs.filter((j) => j.status === "approved").length;
+  const first = user.fullName.trim().split(/\s+/)[0] ?? "";
+  const hour = Number(
+    new Date().toLocaleString("en-US", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "America/New_York",
+    }),
+  );
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const inReview = jobs
     .filter((j) => j.status === "in_review")
     .reduce((n, j) => n + j.pro_amount_cents, 0);
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <Link
-        href="/pro/money"
-        aria-label="Open your money timeline"
-        className="flex flex-col gap-3 rounded-[20px] border border-accent bg-surface p-[18px] glow"
-      >
-        <span className="text-xs font-bold tracking-wide text-text-2">
-          YOUR EARNINGS
-        </span>
-        <span className="text-[34px] leading-none font-extrabold text-accent">
-          {formatCents(week)}
-        </span>
-        <span className="flex items-center justify-between text-xs text-text-2">
-          <span>
-            This week · {formatCents(inReview)} in 48-hour review
-          </span>
-          <span className="flex items-center gap-0.5 font-bold text-text">
-            Money <ChevronRight aria-hidden="true" size={14} />
-          </span>
-        </span>
-      </Link>
+      <section className="flex flex-col gap-0.5 pt-1">
+        <h1 className="text-2xl font-extrabold">
+          {greeting}
+          {first ? (
+            <>
+              , <span className="text-accent">{first}</span>
+            </>
+          ) : null}
+        </h1>
+        <span className="text-[13px] text-text-2">Pro Portal</span>
+      </section>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <Tile label="Available jobs" value={String(offers.length)} href="/pro/board" />
+        <Tile label="Active jobs" value={String(active.length)} sub="In progress" />
+        <Tile
+          label="Earnings"
+          value={formatCents(week)}
+          sub={`This week · ${formatCents(inReview)} in review`}
+          href="/pro/money"
+          gold
+        />
+        <Tile label="Jobs done" value={String(done)} sub="All time" />
+      </div>
 
       {active.length > 0 && (
         <section
@@ -71,29 +86,48 @@ async function Offers() {
           aria-label="Your jobs in progress"
         >
           <span className="text-xs font-bold tracking-wide text-text-2">
-            YOUR JOBS IN PROGRESS
+            MY ACTIVE JOB
           </span>
-          {active.map((j) => (
-            <Link
-              key={j.id}
-              href={`/pro/job/${j.id}`}
-              className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-good bg-surface px-4 py-3"
-            >
-              <span className="flex flex-col gap-0.5">
-                <span className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
-                  {j.title}
-                  <RefNo value={jobNo(j.job_no)} />
+          {active.map((j) => {
+            const step = j.status === "checked_in" ? 1 : 0;
+            return (
+              <Link
+                key={j.id}
+                href={`/pro/job/${j.id}`}
+                className="flex flex-col gap-3 rounded-2xl border border-accent bg-surface px-4 py-3.5"
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+                      {j.title}
+                      <RefNo value={jobNo(j.job_no)} />
+                    </span>
+                    <span className="text-xs text-text-2">
+                      {activeLabel[j.status] ?? statusLabel[j.status]}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-1 text-[15px] font-extrabold text-accent">
+                    {formatCents(j.pro_amount_cents)}
+                    <ChevronRight aria-hidden="true" size={18} />
+                  </span>
                 </span>
-                <span className="text-xs text-text-2">
-                  {activeLabel[j.status] ?? statusLabel[j.status]}
-                </span>
-              </span>
-              <span className="flex items-center gap-1 text-[15px] font-extrabold">
-                {formatCents(j.pro_amount_cents)}
-                <ChevronRight aria-hidden="true" size={18} />
-              </span>
-            </Link>
-          ))}
+                <ol className="grid grid-cols-4 gap-1" aria-label="Job progress">
+                  {["Accepted", "Checked in", "Review", "Done"].map((t, i) => (
+                    <li key={t} className="flex flex-col gap-1.5">
+                      <span
+                        className={`h-1 rounded-full ${i <= step ? "bg-accent" : "bg-border"}`}
+                      />
+                      <span
+                        className={`text-[10px] ${i <= step ? "font-bold text-text" : "text-text-3"}`}
+                      >
+                        {t}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Link>
+            );
+          })}
         </section>
       )}
 
@@ -119,5 +153,37 @@ async function Offers() {
         <SignOutButton />
       </div>
     </div>
+  );
+}
+
+function Tile({
+  label,
+  value,
+  sub,
+  href,
+  gold,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  href?: string;
+  gold?: boolean;
+}) {
+  const cls = `flex min-h-[92px] flex-col gap-1 rounded-2xl border bg-surface p-3.5 ${gold ? "border-accent glow" : "border-border"}`;
+  const body = (
+    <>
+      <span className="text-xs text-text-2">{label}</span>
+      <span className={`text-2xl font-extrabold ${gold ? "text-accent" : ""}`}>
+        {value}
+      </span>
+      {sub && <span className="text-[11px] text-text-2">{sub}</span>}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
