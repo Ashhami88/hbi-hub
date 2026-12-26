@@ -89,6 +89,7 @@ export function SideShell({
         title={role === "owner" ? "Owner Portal" : side.title}
         extra={header}
         hub={hubLook}
+        showTheme={role !== "owner"}
       />
       {side.tabStyle === "top" &&
         (topTabs ?? (

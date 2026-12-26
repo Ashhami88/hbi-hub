@@ -7,6 +7,8 @@ import { LimitStepper, PayButton } from "@/components/owner/JobButtons";
 import { JobPhotos } from "@/components/owner/JobPhotos";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { Section } from "@/components/owner/Section";
+import { ViewAll } from "@/components/owner/ViewAll";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cardClass } from "@/components/owner/styles";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
@@ -62,12 +64,20 @@ async function OwnerHome() {
       rateable.map(async (j) => [j.id, await getProName(j.pro_id)] as const),
     ),
   );
+  const active = jobs.filter(
+    (j) => j.status === "accepted" || j.status === "checked_in" || j.status === "in_review",
+  );
+  const activeShown = active.slice(0, 3);
+  const activePros = Object.fromEntries(
+    await Promise.all(
+      activeShown.map(async (j) => [j.id, await getProName(j.pro_id)] as const),
+    ),
+  );
   const photos = await getJobPhotos([...review, ...onHold].map((j) => j.id));
   const unitCount = properties.reduce(
     (n, p) => n + Math.max(p.units.length, 1),
     0,
   );
-  const needs = pending.length + review.length;
   const firstName = user.fullName.split(" ")[0] || "there";
   const firstReview = review[0];
   const hour = Number(
@@ -80,61 +90,72 @@ async function OwnerHome() {
   const greeting =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
+  const paidCard = (j: OwnerJob) => (
+          <div key={j.id} className={cardClass}>
+      <div className="flex justify-between gap-2.5">
+        <Link
+          href={`/owner/request/${j.id}`}
+          className="flex flex-wrap items-center gap-2 text-[15px] font-bold"
+        >
+          {j.title}
+          <RefNo value={jobNo(j.job_no)} />
+        </Link>
+        <span className="text-lg font-extrabold">
+          {formatCents(j.total_cents)}
+        </span>
+      </div>
+      <span className="text-sm font-bold leading-snug text-good-text">
+        {j.auto_approved
+          ? "Paid automatically (under your limit)."
+          : "Paid."}{" "}
+        A pro can start now.
+      </span>
+      <span className="text-xs text-text-2">
+        Canceling after the pro is on the way costs a trip fee.
+      </span>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-3.5 pt-1">
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-[22px] font-extrabold">
-            {greeting}, <span className="text-accent">{firstName}</span>
-          </h2>
-          <span className="text-[13px] leading-snug text-text-2">
-            {needs === 0
-              ? "Nothing needs you today"
-              : `${plural(needs, "thing needs", "things need")} you today`}
-            {properties.length > 0 &&
-              ` · ${properties.map((p) => p.name).join(", ")}`}
-          </span>
-        </div>
-        <Link
-          href="/owner/request"
-          className="glow flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-accent px-3.5 text-xs font-extrabold text-bg"
-        >
-          + Request repair
-        </Link>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[24px] font-extrabold">
+          {greeting}, <span className="text-accent">{firstName}</span>
+        </h2>
+        <span className="text-[13px] leading-snug text-text-2">
+          Here&apos;s your property overview.
+        </span>
       </div>
+      <Link
+        href="/owner/request"
+        className="glow flex h-[50px] items-center justify-center gap-2 rounded-[14px] bg-accent text-[15px] font-extrabold text-bg"
+      >
+        + Request a repair
+      </Link>
 
-      {/* Swipe cards. Payout, rent and leases arrive with the rent work in Phase 5. */}
-      <div className="-mx-5 flex shrink-0 snap-x snap-mandatory scroll-pl-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
-        <SwipeCard
+      {/* Payout and rent arrive with the rent work in Phase 5. */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <StatCard
           label="NEXT PAYOUT"
           value="—"
           note="Shows once rent is connected"
           highlight
+          wide
         />
-        <SwipeCard
+        <StatCard
           label="RENT THIS MONTH"
           value="—"
           note="Shows once rent is connected"
         />
-        <SwipeCard
+        <StatCard
           label="OCCUPANCY"
           value={plural(unitCount, "unit", "units")}
           note="Who is renting shows later"
         />
-        <SwipeCard
-          label="COMING UP"
-          value="—"
-          note="Leases and walkthroughs show later"
-        />
-        <div className="w-2 shrink-0" />
       </div>
 
-      <span className="text-[11px] font-bold tracking-[1.2px] text-text-2">
-        NEEDS YOU
-      </span>
-
       <Section
-        title="Pending approval"
+        title="Needs your approval"
         chip={
           pending.length
             ? `${pending.length} to approve`
@@ -155,7 +176,7 @@ async function OwnerHome() {
             Nothing waiting for your OK.
           </p>
         )}
-        {pending.map((j) => (
+        {pending.slice(0, 1).map((j) => (
           <div key={j.id} className={`${cardClass} glow border-accent`}>
             <div className="flex justify-between gap-2.5">
               <Link
@@ -184,31 +205,39 @@ async function OwnerHome() {
             </span>
           </div>
         ))}
-        {justPaid.map((j) => (
-          <div key={j.id} className={cardClass}>
+        {pending.length === 0 && justPaid.slice(0, 1).map(paidCard)}
+        <ViewAll count={Math.max(pending.length - 1, 0) + (pending.length > 0 ? justPaid.length : Math.max(justPaid.length - 1, 0))}>
+        {pending.slice(1).map((j) => (
+          <div key={j.id} className={`${cardClass} glow border-accent`}>
             <div className="flex justify-between gap-2.5">
               <Link
                 href={`/owner/request/${j.id}`}
                 className="flex flex-wrap items-center gap-2 text-[15px] font-bold"
               >
-                {j.title}
+                Approve: {j.title}
                 <RefNo value={jobNo(j.job_no)} />
               </Link>
               <span className="text-lg font-extrabold">
                 {formatCents(j.total_cents)}
               </span>
             </div>
-            <span className="text-sm font-bold leading-snug text-good-text">
-              {j.auto_approved
-                ? "Paid automatically (under your limit)."
-                : "Paid."}{" "}
-              A pro can start now.
+            <span className="text-[13px] leading-snug text-text-2">
+              {place(j)}
+              {j.owner_note ? ` · ${j.owner_note}` : ""}. Work starts after you
+              pay.
             </span>
+            <span className="text-xs text-text-2">
+              Pro {formatCents(j.pro_amount_cents)} + HBI fee{" "}
+              {formatCents(j.fee_cents)}
+            </span>
+            <PayButton jobId={j.id} totalCents={j.total_cents} />
             <span className="text-xs text-text-2">
               Canceling after the pro is on the way costs a trip fee.
             </span>
           </div>
         ))}
+        {justPaid.slice(pending.length === 0 ? 1 : 0).map(paidCard)}
+        </ViewAll>
       </Section>
 
       <Section
@@ -230,7 +259,7 @@ async function OwnerHome() {
                 ? `Rate the pro on ${rateable.length} finished ${rateable.length === 1 ? "job" : "jobs"}`
                 : "No finished work to review"
         }
-        defaultOpen
+        defaultOpen={review.length + onHold.length + rateable.length > 0}
       >
         {review.length + onHold.length === 0 && rateable.length === 0 && (
           <p className="px-1 text-[13px] text-text-2">
@@ -293,11 +322,69 @@ async function OwnerHome() {
         ))}
       </Section>
 
+      <div className="flex flex-col gap-2.5">
+        <SectionHead title="Active requests" href="/owner/request" />
+        {activeShown.length === 0 ? (
+          <p className="px-1 text-[13px] text-text-2">No repairs in progress.</p>
+        ) : (
+          activeShown.map((j) => (
+            <Link
+              key={j.id}
+              href={`/owner/request/${j.id}`}
+              className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-3.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+                    {j.title}
+                    <RefNo value={jobNo(j.job_no)} />
+                  </span>
+                  <span className="text-xs text-text-2">
+                    {place(j)}
+                    {activePros[j.id] ? ` · ${activePros[j.id]}` : ""}
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-bold text-accent">
+                  {j.status === "in_review" ? "In review" : "In progress"}
+                </span>
+              </div>
+              <Tracker
+                step={j.status === "accepted" ? 1 : j.status === "checked_in" ? 2 : 3}
+              />
+            </Link>
+          ))
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <SectionHead title="My properties" />
+        {properties.length === 0 ? (
+          <p className="px-1 text-[13px] text-text-2">No properties yet.</p>
+        ) : (
+          properties.slice(0, 3).map((p) => (
+            <div
+              key={p.id}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5"
+            >
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[15px] font-bold">{p.name}</span>
+                <span className="text-xs text-text-2">
+                  {[p.area, plural(Math.max(p.units.length, 1), "unit", "units")]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              <span className="shrink-0 text-xs text-text-3">Rent status later</span>
+            </div>
+          ))
+        )}
+      </div>
+
       <Section
         title="Rent alerts"
         chip="None yet"
         summary="Rent alerts start when rent is connected"
-        defaultOpen
+        defaultOpen={false}
       >
         <p className="px-1 text-[13px] leading-snug text-text-2">
           Late rent and HBI&apos;s follow-ups will show here once rent is
@@ -306,84 +393,92 @@ async function OwnerHome() {
       </Section>
 
       <Section
-        title="My properties"
-        chip={plural(unitCount, "unit", "units")}
-        summary={plural(properties.length, "property", "properties")}
-        defaultOpen={false}
-      >
-        {properties.map((p) => (
-          <div
-            key={p.id}
-            className="flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-4"
-          >
-            <div className="flex flex-col gap-0.5">
-              <span className="text-base font-bold">{p.name}</span>
-              {p.area && (
-                <span className="text-[13px] text-text-2">{p.area}</span>
-              )}
-            </div>
-            {p.units.map((u) => (
-              <div
-                key={u.id}
-                className="flex items-center justify-between gap-2.5 border-t border-border pt-2.5"
-              >
-                <span className="text-sm font-semibold">{u.label}</span>
-                <span className="text-xs text-text-2">Rent status later</span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </Section>
-
-      <Section
         title="Settings"
-        chip={formatCents(settings.autoApproveLimitCents)}
+        chip={settings.plan === "premium" ? "Premium plan" : "Standard plan"}
         summary={`Auto-approve up to ${formatCents(settings.autoApproveLimitCents)}`}
         defaultOpen={false}
       >
         <LimitStepper cents={settings.autoApproveLimitCents} />
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-3.5 py-1">
+          <span className="text-sm font-semibold">Light or dark mode</span>
+          <ThemeToggle />
+        </div>
         <SignOutButton />
       </Section>
 
-      <div className="mt-4">
-        <SignOutButton />
-      </div>
+      <div className="h-6" aria-hidden="true" />
     </div>
   );
 }
 
-function SwipeCard({
+function StatCard({
   label,
   value,
   note,
   highlight,
+  wide,
 }: {
   label: string;
   value: string;
   note: string;
   highlight?: boolean;
+  wide?: boolean;
 }) {
   return (
     <div
-      className={`flex h-[150px] w-[250px] shrink-0 snap-start flex-col justify-between rounded-[22px] p-[18px] ${
-        highlight ? "bg-accent text-bg" : "border border-border bg-surface"
+      className={`flex flex-col gap-1 rounded-2xl border p-3.5 ${wide ? "col-span-2" : ""} ${
+        highlight ? "border-accent bg-surface" : "border-border bg-surface"
       }`}
     >
-      <span
-        className={`text-[11px] font-extrabold tracking-[1.2px] ${highlight ? "opacity-75" : "text-text-2"}`}
-      >
+      <span className="text-[11px] font-extrabold tracking-[1.2px] text-text-2">
         {label}
       </span>
-      <span className="flex flex-col gap-1">
-        <span className="text-[34px] leading-[1.05] font-extrabold">
-          {value}
-        </span>
-        <span
-          className={`text-xs font-bold ${highlight ? "opacity-75" : "text-text-2"}`}
-        >
-          {note}
-        </span>
+      <span
+        className={`text-[26px] leading-[1.05] font-extrabold ${highlight ? "text-accent" : ""}`}
+      >
+        {value}
       </span>
+      <span className="text-xs text-text-2">{note}</span>
+    </div>
+  );
+}
+
+function SectionHead({ title, href }: { title: string; href?: string }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <span className="text-base font-extrabold">{title}</span>
+      {href && (
+        <Link href={href} className="text-[13px] font-bold text-accent">
+          View all ›
+        </Link>
+      )}
+    </div>
+  );
+}
+
+const trackerSteps = ["Accepted", "On site", "Review", "Done"];
+
+/** Four-step progress line for a repair. step is how many dots are filled (1 to 4). */
+function Tracker({ step }: { step: number }) {
+  return (
+    <div className="flex flex-col gap-1" aria-label={`Step ${step} of 4: ${trackerSteps[step - 1]}`}>
+      <div className="flex items-center">
+        {trackerSteps.map((label, i) => (
+          <div key={label} className={`flex items-center ${i < 3 ? "flex-1" : ""}`}>
+            <span
+              className={`size-2.5 rounded-full border-2 ${i < step ? "border-accent bg-accent" : "border-text-3"}`}
+            />
+            {i < 3 && (
+              <span className={`h-0.5 flex-1 ${i < step - 1 ? "bg-accent" : "bg-border"}`} />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-between text-[11px] text-text-2">
+        {trackerSteps.map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </div>
     </div>
   );
 }

@@ -9,11 +9,14 @@ export function AppHeader({
   title,
   extra,
   hub = false,
+  showTheme = true,
 }: {
   title: string;
   extra?: React.ReactNode;
   /** The HBI Hub Reimagined look: gold mark, "HBI Hub" and a skyline strip. */
   hub?: boolean;
+  /** The sun/moon switch. The Owner home keeps it in Settings instead. */
+  showTheme?: boolean;
 }) {
   if (hub) {
     return (
@@ -32,7 +35,7 @@ export function AppHeader({
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {extra}
-            <ThemeToggle />
+            {showTheme && <ThemeToggle />}
           </div>
         </div>
         <div className="night-only opacity-70">
