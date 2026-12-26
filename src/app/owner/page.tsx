@@ -8,7 +8,13 @@ import { JobPhotos } from "@/components/owner/JobPhotos";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { Section } from "@/components/owner/Section";
 import { ViewAll } from "@/components/owner/ViewAll";
-import { PropertyPulse } from "@/components/owner/PropertyPulse";
+import {
+  InsightsBanner,
+  PropertyCarousel,
+  PulseRing,
+  RequestButton,
+  StatStrip,
+} from "@/components/owner/HomeTop";
 import { cardClass } from "@/components/owner/styles";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
@@ -32,9 +38,6 @@ export default function Page() {
 
 const place = (j: OwnerJob) =>
   [j.property?.name, j.unit?.label].filter(Boolean).join(" · ");
-const plural = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
-
 /** Owner home (spec 3.3): greeting, swipe cards, then the NEEDS YOU sections. */
 async function OwnerHome() {
   const { user, blocked } = await guardSide("owner");
@@ -117,49 +120,24 @@ async function OwnerHome() {
   return (
     <div className="flex flex-col gap-3.5 pt-1">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[24px] font-extrabold">
-          {greeting}, <span className="text-accent">{firstName}</span>
+        <span aria-hidden className="mb-1 h-[3px] w-10 rounded-full bg-accent" />
+        <h2 className="text-[26px] leading-tight font-extrabold">
+          {greeting}, <span className="text-accent">{firstName}.</span>
         </h2>
         <span className="text-[13px] leading-snug text-text-2">
           Here&apos;s your property overview.
         </span>
       </div>
-      <Link
-        href="/owner/request"
-        className="glow flex h-[50px] items-center justify-center gap-2 rounded-[14px] bg-accent text-[15px] font-extrabold text-bg"
-      >
-        + Request a repair
-      </Link>
-
-      <PropertyPulse
-        jobs={jobs}
-        note="Rent and lease signals show once rent is connected."
+      <RequestButton />
+      <PulseRing jobs={jobs} />
+      <StatStrip properties={properties.length} units={unitCount} />
+      <PropertyCarousel
+        properties={properties.map((p) => ({
+          ...p,
+          openRepairs: jobs.filter((j) => j.property?.id === p.id && ["quoting", "awaiting_payment", "open", "accepted", "checked_in", "in_review", "disputed"].includes(j.status)).length,
+        }))}
       />
-
-      {/* Payout and rent arrive with the rent work in Phase 5. */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <StatCard
-          label="NEXT PAYOUT"
-          value="—"
-          note="Shows once rent is connected"
-          highlight
-        />
-        <StatCard
-          label="RENT THIS MONTH"
-          value="—"
-          note="Shows once rent is connected"
-        />
-        <StatCard
-          label="PORTFOLIO"
-          value={plural(properties.length, "property", "properties")}
-          note={`${plural(unitCount, "unit", "units")} · who is renting shows later`}
-        />
-        <StatCard
-          label="COMING UP"
-          value="—"
-          note="Leases and walkthroughs show later"
-        />
-      </div>
+      <InsightsBanner jobs={jobs} />
 
       <Section
         title="Needs your approval"
@@ -363,63 +341,7 @@ async function OwnerHome() {
         )}
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        <SectionHead title="My properties" />
-        {properties.length === 0 ? (
-          <p className="px-1 text-[13px] text-text-2">No properties yet.</p>
-        ) : (
-          properties.slice(0, 3).map((p) => (
-            <div
-              key={p.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5"
-            >
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[15px] font-bold">{p.name}</span>
-                <span className="text-xs text-text-2">
-                  {[p.area, plural(Math.max(p.units.length, 1), "unit", "units")]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </div>
-              <span className="shrink-0 text-xs text-text-3">Rent status later</span>
-            </div>
-          ))
-        )}
-      </div>
-
       <div className="h-6" aria-hidden="true" />
-    </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  note,
-  highlight,
-  wide,
-}: {
-  label: string;
-  value: string;
-  note: string;
-  highlight?: boolean;
-  wide?: boolean;
-}) {
-  return (
-    <div
-      className={`flex flex-col gap-1 rounded-2xl border p-3.5 ${wide ? "col-span-2" : ""} ${
-        highlight ? "border-accent bg-surface" : "border-border bg-surface"
-      }`}
-    >
-      <span className="text-[11px] font-extrabold tracking-[1.2px] text-text-2">
-        {label}
-      </span>
-      <span
-        className={`text-[26px] leading-[1.05] font-extrabold ${highlight ? "text-accent" : ""}`}
-      >
-        {value}
-      </span>
-      <span className="text-xs text-text-2">{note}</span>
     </div>
   );
 }
