@@ -4,7 +4,6 @@ import { RefNo } from "@/components/RefNo";
 import { jobNo } from "@/config/refs";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Wrench } from "lucide-react";
 import { acceptOffer, declineOffer, type ActionState } from "@/app/pro/actions";
 import { issueLabel, tierDeadline, tierLabel } from "@/config/repairs";
 import { formatCents } from "@/lib/money";
@@ -79,16 +78,37 @@ export function OfferCard({
   return (
     <>
       <div className="flex flex-col items-center gap-2.5 pt-2.5 pb-1">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-text text-bg">
-          <Wrench aria-hidden="true" size={30} strokeWidth={2} />
+        <div
+          className="relative flex h-[76px] w-[76px] items-center justify-center"
+          role="img"
+          aria-label={`Offer expires in ${mm} minutes ${ss} seconds`}
+        >
+          <svg className="absolute inset-0 -rotate-90" viewBox="0 0 76 76" aria-hidden="true">
+            <circle cx="38" cy="38" r="34" fill="none" stroke="var(--border)" strokeWidth="4" />
+            <circle
+              cx="38"
+              cy="38"
+              r="34"
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 34}
+              strokeDashoffset={2 * Math.PI * 34 * (1 - Math.max(left, 0) / expirySeconds)}
+              style={{ transition: "stroke-dashoffset 1s linear" }}
+            />
+          </svg>
+          <span className="text-[17px] font-extrabold tabular-nums">
+            {mm}:{ss}
+          </span>
         </div>
         <span className="text-lg font-bold">New job offer</span>
         <span className="text-[13px] text-text-2" aria-live="off">
-          Expires in {mm}:{ss} · first to accept takes it
+          First to accept takes it
         </span>
       </div>
 
-      <div className="flex flex-col gap-3.5 rounded-[18px] border border-border bg-surface p-[18px]">
+      <div className="flex flex-col gap-3.5 rounded-[18px] border border-accent bg-surface p-[18px]">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
@@ -110,7 +130,7 @@ export function OfferCard({
         <div className="grid grid-cols-2 gap-2.5">
           <div className={box}>
             <span className={label}>You earn</span>
-            <span className="text-2xl font-extrabold">{pay}</span>
+            <span className="text-2xl font-extrabold text-accent">{pay}</span>
           </div>
           <div className={box}>
             <span className={label}>Timing</span>
@@ -155,7 +175,7 @@ export function OfferCard({
           onClick={() =>
             start(async () => setState((await acceptOffer(offer.job_id)) ?? {}))
           }
-          className="h-[54px] rounded-[14px] bg-good text-base font-extrabold text-bg disabled:opacity-60"
+          className="h-[54px] rounded-[14px] bg-accent text-base font-extrabold text-bg disabled:opacity-60"
         >
           {pending ? "One moment…" : `Accept ${pay}`}
         </button>

@@ -87,3 +87,63 @@ export async function getProJob(jobId: string): Promise<ProJobDetails | null> {
   if (error) return null;
   return ((data ?? []) as ProJobDetails[])[0] ?? null;
 }
+
+export type MoneyLine = {
+  key: string;
+  at: string;
+  kind: "paid" | "review" | "trip_fee" | "refunded";
+  title: string;
+  note: string;
+  amount_cents: number;
+};
+
+/**
+ * The pro's money timeline: what was paid to them, what is waiting in the
+ * 48-hour owner review, and trip fees. The database shows a pro only the
+ * ledger lines paid to them, so HBI's fee never appears here.
+ */
+export async function getMoneyTimeline(proId: string): Promise<MoneyLine[]> {
+  const db = await createClient();
+  const [ledger, review] = await Promise.all([
+    db
+      .from("ledger_entries")
+      .select("id, kind, amount_cents, reason, created_at, jobs(title)")
+      .in("kind", ["pay_pro", "trip_fee_to_pro"])
+      .order("created_at", { ascending: false })
+      .limit(100),
+    db
+      .from("jobs")
+      .select("id, title, pro_amount_cents, review_deadline, closed_at")
+      .eq("pro_id", proId)
+      .eq("status", "in_review"),
+  ]);
+  if (ledger.error) throw new Error(ledger.error.message);
+  if (review.error) throw new Error(review.error.message);
+
+  const lines: MoneyLine[] = [];
+  for (const row of ledger.data ?? []) {
+    const job = Array.isArray(row.jobs) ? row.jobs[0] : row.jobs;
+    const trip = row.kind === "trip_fee_to_pro";
+    lines.push({
+      key: `l${row.id}`,
+      at: row.created_at,
+      kind: trip ? "trip_fee" : "paid",
+      title: trip ? "Trip fee" : "Paid to you",
+      note: [job?.title, row.reason].filter(Boolean).join(" · "),
+      amount_cents: row.amount_cents,
+    });
+  }
+  for (const j of review.data ?? []) {
+    lines.push({
+      key: `r${j.id}`,
+      at: j.closed_at ?? j.review_deadline ?? new Date().toISOString(),
+      kind: "review",
+      title: "In 48-hour owner review",
+      note: j.review_deadline
+        ? `${j.title} · pays out by ${new Date(j.review_deadline).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}`
+        : j.title,
+      amount_cents: j.pro_amount_cents,
+    });
+  }
+  return lines.sort((a, b) => (a.at < b.at ? 1 : -1));
+}

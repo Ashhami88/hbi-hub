@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { AutoRefresh } from "@/components/pro/AutoRefresh";
 import { OfferCard } from "@/components/pro/OfferCard";
-import { statusLabel } from "@/config/repairs";
+import { earnedThisWeek, statusLabel } from "@/config/repairs";
 import { formatCents } from "@/lib/money";
 import { getMyJobs, getOpenOffers } from "@/lib/pro-data";
 import { createClient } from "@/lib/supabase/server";
@@ -37,9 +37,34 @@ async function Offers() {
     (j) => j.status === "accepted" || j.status === "checked_in",
   );
   const offer = offers[0];
+  const week = earnedThisWeek(jobs);
+  const inReview = jobs
+    .filter((j) => j.status === "in_review")
+    .reduce((n, j) => n + j.pro_amount_cents, 0);
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
+      <Link
+        href="/pro/money"
+        aria-label="Open your money timeline"
+        className="flex flex-col gap-3 rounded-[20px] border border-accent bg-surface p-[18px] glow"
+      >
+        <span className="text-xs font-bold tracking-wide text-text-2">
+          YOUR EARNINGS
+        </span>
+        <span className="text-[34px] leading-none font-extrabold text-accent">
+          {formatCents(week)}
+        </span>
+        <span className="flex items-center justify-between text-xs text-text-2">
+          <span>
+            This week · {formatCents(inReview)} in 48-hour review
+          </span>
+          <span className="flex items-center gap-0.5 font-bold text-text">
+            Money <ChevronRight aria-hidden="true" size={14} />
+          </span>
+        </span>
+      </Link>
+
       {active.length > 0 && (
         <section
           className="flex flex-col gap-2"

@@ -41,6 +41,7 @@ export const sides: Side[] = [
     tabs: [
       { id: "offers", label: "Offers", href: "/pro" },
       { id: "board", label: "Job board", href: "/pro/board" },
+      { id: "money", label: "Money", href: "/pro/money" },
       { id: "profile", label: "Profile", href: "/pro/profile" },
     ],
     builtInPhase: 2,

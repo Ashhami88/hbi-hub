@@ -15,7 +15,7 @@
   --text: #ffffff;
   --text-2: #a3a3a3;
   --text-3: #8a8a8a;
-  --accent: #7dd3fc;
+  --accent: #e8b84a;
   --good: #22c55e;
   --good-text: #4ade80;
   --warn: #f59e0b;
@@ -30,7 +30,7 @@
   --text: #111111;
   --text-2: #52525b;
   --text-3: #63636b;
-  --accent: #0369a1;
+  --accent: #8a6212;
   --good: #15803d;
   --good-text: #15803d;
   /* DESIGN.md gives no light amber; this darker amber keeps text readable on white. */
@@ -57,7 +57,7 @@ body {
   color: var(--text);
 }
 
-/* The blue glow from the prototype (sign-in button, divider line, logo). */
+/* The gold glow (was blue in the prototype) (sign-in button, divider line, logo). */
 .glow {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--accent) 90%, transparent),
