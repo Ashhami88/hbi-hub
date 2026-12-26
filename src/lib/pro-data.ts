@@ -158,3 +158,41 @@ export async function getMyServiceArea(proId: string): Promise<string> {
     .maybeSingle();
   return data?.area ?? "";
 }
+
+export type EarningsBreakdown = {
+  /** Accepted or checked in, or finished and waiting on the owner's 48-hour review. Not earned yet. */
+  pending_cents: number;
+  /** Owner approved, but the payment to the pro has not been recorded yet. */
+  available_cents: number;
+  /** Payment to the pro recorded in the money log (job pay plus trip fees). */
+  paid_cents: number;
+};
+
+export async function getEarningsBreakdown(proId: string): Promise<EarningsBreakdown> {
+  const db = await createClient();
+  const [jobs, ledger] = await Promise.all([
+    db
+      .from("jobs")
+      .select("id, status, pro_amount_cents")
+      .eq("pro_id", proId)
+      .in("status", ["accepted", "checked_in", "in_review", "approved"]),
+    db
+      .from("ledger_entries")
+      .select("job_id, kind, amount_cents")
+      .in("kind", ["pay_pro", "trip_fee_to_pro"]),
+  ]);
+  if (jobs.error) throw new Error(jobs.error.message);
+  if (ledger.error) throw new Error(ledger.error.message);
+  const paidJobs = new Set(
+    (ledger.data ?? []).filter((l) => l.kind === "pay_pro").map((l) => l.job_id),
+  );
+  let pending = 0;
+  let available = 0;
+  for (const j of jobs.data ?? []) {
+    if (j.status === "approved") {
+      if (!paidJobs.has(j.id)) available += j.pro_amount_cents;
+    } else pending += j.pro_amount_cents;
+  }
+  const paid = (ledger.data ?? []).reduce((n, l) => n + l.amount_cents, 0);
+  return { pending_cents: pending, available_cents: available, paid_cents: paid };
+}

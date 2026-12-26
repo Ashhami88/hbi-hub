@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Loading, guardSide } from "@/components/SideGuard";
-import { getMoneyTimeline, type MoneyLine } from "@/lib/pro-data";
+import { getEarningsBreakdown, getMoneyTimeline, type MoneyLine } from "@/lib/pro-data";
 import { formatCents } from "@/lib/money";
 
 export default function Page() {
@@ -31,14 +31,10 @@ function when(iso: string) {
 async function Money() {
   const { user, blocked } = await guardSide("pro");
   if (!user) return blocked;
-  const lines = await getMoneyTimeline(user.id);
-  const paid = lines
-    .filter((l) => l.kind === "paid" || l.kind === "trip_fee")
-    .reduce((n, l) => n + l.amount_cents, 0);
-  const waiting = lines
-    .filter((l) => l.kind === "review")
-    .reduce((n, l) => n + l.amount_cents, 0);
-
+  const [lines, earn] = await Promise.all([
+    getMoneyTimeline(user.id),
+    getEarningsBreakdown(user.id),
+  ]);
   return (
     <div className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-1">
@@ -47,18 +43,28 @@ async function Money() {
           Every dollar, when it moved, and why.
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-3.5">
-          <span className="text-xs text-text-2">Paid to you</span>
-          <span className="text-2xl font-extrabold text-accent">
-            {formatCents(paid)}
-          </span>
-        </div>
-        <div className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-3.5">
-          <span className="text-xs text-text-2">In review</span>
-          <span className="text-2xl font-extrabold">{formatCents(waiting)}</span>
-        </div>
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          ["Pending", earn.pending_cents, "Not earned yet", false],
+          ["Available", earn.available_cents, "Approved, not paid out", false],
+          ["Paid", earn.paid_cents, "In your money log", true],
+        ].map(([label, cents, note, gold]) => (
+          <div
+            key={String(label)}
+            className={`flex flex-col gap-1 rounded-2xl border bg-surface p-3 ${gold ? "border-accent" : "border-border"}`}
+          >
+            <span className="text-xs text-text-2">{label}</span>
+            <span className={`text-lg font-extrabold ${gold ? "text-accent" : ""}`}>
+              {formatCents(Number(cents))}
+            </span>
+            <span className="text-[10px] leading-tight text-text-3">{note}</span>
+          </div>
+        ))}
       </div>
+      <p className="text-xs leading-normal text-text-2">
+        Pending covers jobs you accepted and jobs in the owner&apos;s 48-hour
+        review. Money only counts as available after the owner approves.
+      </p>
       {lines.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-5 text-center text-sm text-text-2">
           Nothing here yet. When you finish a job, it shows up here from

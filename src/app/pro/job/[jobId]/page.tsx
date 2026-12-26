@@ -61,7 +61,7 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
             <span className={fieldLabel}>{job.area}</span>
           </div>
           <div className={field}>
-            <span className={fieldLabel}>Arrive by</span>
+            <span className={fieldLabel}>Service window</span>
             <span className="text-[15px] font-semibold">
               {tierDeadline[job.tier]}
             </span>
