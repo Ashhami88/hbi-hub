@@ -11,12 +11,14 @@ export default function Page() {
   );
 }
 
+type JobRef = { title: string; property: { name: string } | { name: string }[] | null };
+
 type Row = {
   id: number;
   kind: "hold" | "refund_owner";
   amount_cents: number;
   created_at: string;
-  jobs: { title: string } | { title: string }[] | null;
+  jobs: JobRef | JobRef[] | null;
 };
 
 const when = (iso: string) =>
@@ -29,7 +31,7 @@ async function Money() {
   const db = await createClient();
   const { data, error } = await db
     .from("ledger_entries")
-    .select("id, kind, amount_cents, created_at, jobs(title)")
+    .select("id, kind, amount_cents, created_at, jobs(title, property:properties(name))")
     .in("kind", ["hold", "refund_owner"])
     .order("created_at", { ascending: false })
     .limit(100);
@@ -37,6 +39,20 @@ async function Money() {
   const rows = (data ?? []) as unknown as Row[];
   const paid = rows.filter((r) => r.kind === "hold").reduce((n, r) => n + r.amount_cents, 0);
   const refunded = rows.filter((r) => r.kind === "refund_owner").reduce((n, r) => n + r.amount_cents, 0);
+  const net = (r: Row) => (r.kind === "hold" ? r.amount_cents : -r.amount_cents);
+  const group = (key: (r: Row) => string) => {
+    const m = new Map<string, number>();
+    for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + net(r));
+    return [...m.entries()];
+  };
+  const byProperty = group((r) => {
+    const job = Array.isArray(r.jobs) ? r.jobs[0] : r.jobs;
+    const prop = Array.isArray(job?.property) ? job?.property[0] : job?.property;
+    return prop?.name ?? "Other";
+  }).sort((a, b) => b[1] - a[1]);
+  const byYear = group((r) =>
+    new Date(r.created_at).toLocaleDateString("en-US", { year: "numeric", timeZone: "America/New_York" }),
+  ).sort((a, b) => b[0].localeCompare(a[0]));
   return (
     <div className="flex flex-col gap-3.5 pt-2">
       <div className="flex flex-col gap-1">
@@ -56,6 +72,25 @@ async function Money() {
       <p className="text-xs leading-normal text-text-2">
         Rent payouts and statements show here once rent is connected.
       </p>
+      {rows.length > 0 && (
+        <div className="grid grid-cols-1 gap-2.5">
+          {[
+            { title: "REPAIR COSTS BY PROPERTY", items: byProperty },
+            { title: "REPAIR COSTS BY YEAR", items: byYear },
+          ].map((g) => (
+            <section key={g.title} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3.5">
+              <span className="text-[11px] font-extrabold tracking-[1.2px] text-text-2">{g.title}</span>
+              {g.items.map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate font-semibold">{k}</span>
+                  <span className="font-extrabold">{formatCents(v)}</span>
+                </div>
+              ))}
+            </section>
+          ))}
+          <span className="text-xs text-text-3">Paid minus refunds. The latest 100 payments are counted.</span>
+        </div>
+      )}
       {rows.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-5 text-center text-sm text-text-2">
           Nothing here yet. When you approve a repair, the payment shows up here.

@@ -37,7 +37,7 @@ export type OwnerJob = {
   reviewed_at: string | null;
   cancelled_at: string | null;
   pro_id: string | null;
-  property: { name: string } | null;
+  property: { id: string; name: string } | null;
   unit: { label: string } | null;
 };
 
@@ -45,6 +45,7 @@ export type OwnerProperty = {
   id: string;
   name: string;
   area: string;
+  address: string | null;
   units: { id: string; label: string }[];
 };
 
@@ -56,7 +57,7 @@ export type OwnerSettings = {
 const jobColumns =
   "id, job_no, title, issue, tier, route, status, owner_note, pro_amount_cents, fee_percent, fee_cents, total_cents, auto_approved, " +
   "requested_at, quotes_close_at, paid_at, accepted_at, checked_in_at, closed_at, review_deadline, reviewed_at, cancelled_at, pro_id, " +
-  "property:properties(name), unit:units(label)";
+  "property:properties(id, name), unit:units(label)";
 
 export async function getOwnerSettings(userId: string): Promise<OwnerSettings> {
   const db = await createClient();
@@ -75,7 +76,7 @@ export async function getOwnerProperties(): Promise<OwnerProperty[]> {
   const db = await createClient();
   const { data, error } = await db
     .from("properties")
-    .select("id, name, area, units(id, label)")
+    .select("id, name, area, address, units(id, label)")
     .order("name");
   if (error) throw new Error(error.message);
   return (data ?? []).map((p) => ({

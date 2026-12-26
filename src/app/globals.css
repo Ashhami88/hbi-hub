@@ -19,6 +19,8 @@
   --good: #22c55e;
   --good-text: #4ade80;
   --warn: #f59e0b;
+  /* Electric blue: only for intelligence signals (Property Pulse). */
+  --signal: #5b8cff;
 }
 
 :root[data-theme="light"] {
@@ -35,6 +37,7 @@
   --good-text: #15803d;
   /* DESIGN.md gives no light amber; this darker amber keeps text readable on white. */
   --warn: #b45309;
+  --signal: #2f55c9;
 }
 
 @theme inline {
@@ -49,6 +52,7 @@
   --color-good: var(--good);
   --color-good-text: var(--good-text);
   --color-warn: var(--warn);
+  --color-signal: var(--signal);
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 

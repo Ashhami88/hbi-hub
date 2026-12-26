@@ -8,6 +8,7 @@ import { JobPhotos } from "@/components/owner/JobPhotos";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { Section } from "@/components/owner/Section";
 import { ViewAll } from "@/components/owner/ViewAll";
+import { PropertyPulse } from "@/components/owner/PropertyPulse";
 import { cardClass } from "@/components/owner/styles";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
@@ -130,6 +131,11 @@ async function OwnerHome() {
         + Request a repair
       </Link>
 
+      <PropertyPulse
+        jobs={jobs}
+        note="Rent and lease signals show once rent is connected."
+      />
+
       {/* Payout and rent arrive with the rent work in Phase 5. */}
       <div className="grid grid-cols-2 gap-2.5">
         <StatCard
@@ -144,9 +150,9 @@ async function OwnerHome() {
           note="Shows once rent is connected"
         />
         <StatCard
-          label="OCCUPANCY"
-          value={plural(unitCount, "unit", "units")}
-          note="Who is renting shows later"
+          label="PORTFOLIO"
+          value={plural(properties.length, "property", "properties")}
+          note={`${plural(unitCount, "unit", "units")} · who is renting shows later`}
         />
         <StatCard
           label="COMING UP"
