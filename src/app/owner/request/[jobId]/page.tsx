@@ -3,7 +3,7 @@ import { RefNo } from "@/components/RefNo";
 import { jobNo } from "@/config/refs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check } from "lucide-react";
+import { ArrowLeft, Check, Clock } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { CancelButton, PayButton } from "@/components/owner/JobButtons";
 import { JobPhotos } from "@/components/owner/JobPhotos";
@@ -71,6 +71,81 @@ async function Tracker({
     .join(" · ");
   const rule = cancelRule(job.status);
   const justSent = sent === "1";
+
+  if (job.status === "awaiting_payment" && job.total_cents > 0 && !justSent) {
+    return (
+      <div className="flex flex-col gap-3.5 pt-2">
+        <div className="flex items-center gap-3">
+          <Link href="/owner" aria-label="Back to home" className="flex size-9 items-center justify-center rounded-full border border-border">
+            <ArrowLeft aria-hidden size={18} />
+          </Link>
+          <h1 className="text-lg font-extrabold">Review &amp; Approve</h1>
+        </div>
+
+        <section className={`${cardClass} gap-2`}>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
+              {job.title}
+              <RefNo value={jobNo(job.job_no)} />
+            </h2>
+          </div>
+          <span className="text-[13px] text-text-2">{place}</span>
+          <span className="self-start rounded-full bg-warn/20 px-2.5 py-1 text-[11px] font-extrabold text-warn">
+            Approval needed
+          </span>
+        </section>
+
+        <section className={`${cardClass} gap-1.5`}>
+          <h3 className="text-[15px] font-extrabold">Service details</h3>
+          <p className="text-[13px] leading-snug text-text-2">
+            {issueLabel(job.issue)}
+            {job.owner_note ? `. ${job.owner_note}` : ""}
+          </p>
+        </section>
+
+        <section className={`${cardClass} gap-2 text-sm`}>
+          <h3 className="text-[15px] font-extrabold">Cost breakdown</h3>
+          <div className="flex justify-between">
+            <span className="text-text-2">
+              {picked ? `${picked.pro_name}'s quote` : proName ? `Professional (${proName})` : "Professional"}
+            </span>
+            <span className="font-semibold">{formatCents(job.pro_amount_cents)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-text-2">HBI service fee ({Number(job.fee_percent)}%)</span>
+            <span className="font-semibold">{formatCents(job.fee_cents)}</span>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-border pt-2">
+            <span className="font-bold">Total owner charge</span>
+            <span className="text-xl font-extrabold text-accent">{formatCents(job.total_cents)}</span>
+          </div>
+          <span className="text-xs text-text-3">Test money and a test fee rate for now.</span>
+        </section>
+
+        <section className={`${cardClass} gap-2 text-sm`}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-text-2">
+              <Clock aria-hidden size={16} />
+              Timing you chose
+            </span>
+            <span className="font-semibold">{tierLabel(job.tier)}</span>
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-2.5">
+          <PayButton jobId={job.id} totalCents={job.total_cents} />
+          {rule !== "none" && (
+            <CancelButton
+              jobId={job.id}
+              rule={rule}
+              paid={!!job.paid_at}
+              tripFeeCents={pricing.tripFeeCents}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">

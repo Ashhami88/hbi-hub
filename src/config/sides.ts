@@ -56,8 +56,10 @@ export const sides: Side[] = [
     tabStyle: "bottom",
     tabs: [
       { id: "home", label: "Home", href: "/owner" },
-      { id: "request", label: "Request", href: "/owner/request" },
-      { id: "reports", label: "Reports", href: "/owner/reports" },
+      { id: "properties", label: "Properties", href: "/owner/properties" },
+      { id: "request", label: "Requests", href: "/owner/request" },
+      { id: "money", label: "Money", href: "/owner/money" },
+      { id: "profile", label: "Profile", href: "/owner/profile" },
     ],
     builtInPhase: 2,
   },

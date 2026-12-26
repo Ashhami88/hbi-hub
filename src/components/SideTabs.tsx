@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
+  Building2,
+  Coins,
   Bell,
   Briefcase,
   CalendarDays,
@@ -30,7 +31,9 @@ const icons: Record<string, LucideIcon> = {
   "pro:profile": User,
   "owner:home": House,
   "owner:request": Wrench,
-  "owner:reports": BarChart3,
+  "owner:properties": Building2,
+  "owner:money": Coins,
+  "owner:profile": User,
   "tenant:home": House,
   "tenant:repairs": Wrench,
   "tenant:updates": Bell,

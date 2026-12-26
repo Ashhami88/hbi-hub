@@ -2,13 +2,12 @@ import { Suspense } from "react";
 import { RefNo } from "@/components/RefNo";
 import { jobNo } from "@/config/refs";
 import Link from "next/link";
-import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
-import { LimitStepper, PayButton } from "@/components/owner/JobButtons";
+import { Loading, guardSide } from "@/components/SideGuard";
+import { PayButton } from "@/components/owner/JobButtons";
 import { JobPhotos } from "@/components/owner/JobPhotos";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { Section } from "@/components/owner/Section";
 import { ViewAll } from "@/components/owner/ViewAll";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { cardClass } from "@/components/owner/styles";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
@@ -19,7 +18,6 @@ import {
   getJobPhotos,
   getOwnerJobs,
   getOwnerProperties,
-  getOwnerSettings,
   type OwnerJob,
 } from "@/lib/owner-data";
 
@@ -40,10 +38,9 @@ const plural = (n: number, one: string, many: string) =>
 async function OwnerHome() {
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [jobs, properties, settings] = await Promise.all([
+  const [jobs, properties] = await Promise.all([
     getOwnerJobs(),
     getOwnerProperties(),
-    getOwnerSettings(user.id),
   ]);
 
   const pending = jobs.filter((j) => j.status === "awaiting_payment");
@@ -140,7 +137,6 @@ async function OwnerHome() {
           value="—"
           note="Shows once rent is connected"
           highlight
-          wide
         />
         <StatCard
           label="RENT THIS MONTH"
@@ -151,6 +147,11 @@ async function OwnerHome() {
           label="OCCUPANCY"
           value={plural(unitCount, "unit", "units")}
           note="Who is renting shows later"
+        />
+        <StatCard
+          label="COMING UP"
+          value="—"
+          note="Leases and walkthroughs show later"
         />
       </div>
 
@@ -379,32 +380,6 @@ async function OwnerHome() {
           ))
         )}
       </div>
-
-      <Section
-        title="Rent alerts"
-        chip="None yet"
-        summary="Rent alerts start when rent is connected"
-        defaultOpen={false}
-      >
-        <p className="px-1 text-[13px] leading-snug text-text-2">
-          Late rent and HBI&apos;s follow-ups will show here once rent is
-          connected (Phase 5).
-        </p>
-      </Section>
-
-      <Section
-        title="Settings"
-        chip={settings.plan === "premium" ? "Premium plan" : "Standard plan"}
-        summary={`Auto-approve up to ${formatCents(settings.autoApproveLimitCents)}`}
-        defaultOpen={false}
-      >
-        <LimitStepper cents={settings.autoApproveLimitCents} />
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-3.5 py-1">
-          <span className="text-sm font-semibold">Light or dark mode</span>
-          <ThemeToggle />
-        </div>
-        <SignOutButton />
-      </Section>
 
       <div className="h-6" aria-hidden="true" />
     </div>
