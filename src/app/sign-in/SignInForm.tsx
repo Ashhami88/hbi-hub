@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { ChevronDown, ScanFace } from "lucide-react";
+import { Handshake, Home, ScanFace, Settings, UsersRound, Wrench } from "lucide-react";
 import { sides, type AppRole } from "@/config/sides";
 import { signIn, type FormState } from "@/app/auth-actions";
 
+const icons = {
+  pro: Wrench,
+  owner: Home,
+  tenant: UsersRound,
+  agent: Handshake,
+  team: Settings,
+} as const;
+
 const inputClass =
-  "h-12 rounded-xl border border-border bg-surface px-3.5 text-[15px] text-text placeholder:text-text-3 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
+  "h-12 rounded-xl border border-white/15 bg-black/40 px-3.5 text-[15px] text-white placeholder:text-white/40 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
 
 /** The sign-in form from the prototype's SignIn screen. */
 export function SignInForm({ notice }: { notice?: string }) {
@@ -21,34 +29,53 @@ export function SignInForm({ notice }: { notice?: string }) {
 
   return (
     <form action={action} className="flex flex-1 flex-col gap-[18px]">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="role" className="text-[13px] font-bold">
-          I&apos;m signing in as
-        </label>
-        <div className="relative">
-          <select
-            id="role"
-            name="role"
-            value={role}
-            onChange={(e) => setRole(e.target.value as AppRole)}
-            className={`${inputClass} w-full appearance-none pr-10 font-semibold`}
-          >
-            {sides.map((s) => (
-              <option key={s.role} value={s.role}>
-                {s.pickerLabel} · {s.pickerNote}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-text-2"
-          />
-        </div>
+      <div className="flex flex-col items-center gap-1.5 text-center">
+        <button
+          type="button"
+          onClick={() => setFaceIdNote(true)}
+          aria-label="Sign in with Face ID"
+          className="flex size-[84px] items-center justify-center rounded-full border border-accent/70 text-accent"
+        >
+          <ScanFace aria-hidden="true" size={44} strokeWidth={1.5} />
+        </button>
+        <span className="text-xl font-extrabold">Sign in with Face ID</span>
+        {faceIdNote ? (
+          <span className="text-xs text-white/70">
+            Face ID is coming soon. Use your password for now.
+          </span>
+        ) : (
+          <span className="text-[13px] text-white/70">Secure. Fast. Seamless.</span>
+        )}
       </div>
+      <div className="glowline" />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 w-full text-center text-sm text-white/80">
+          Or choose your portal
+        </legend>
+        <input type="hidden" name="role" value={role} />
+        <div className="grid grid-cols-5 gap-1.5">
+          {sides.map((s) => {
+            const Icon = icons[s.role];
+            const on = s.role === role;
+            return (
+              <button
+                key={s.role}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setRole(s.role)}
+                className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-bold ${on ? "border-accent bg-accent/10 text-white shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_40%,transparent)]" : "border-white/15 text-white/80"}`}
+              >
+                <Icon aria-hidden="true" size={20} className="text-accent" />
+                {s.role === "team" ? "Admin" : s.pickerLabel}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="login" className="text-[13px] font-bold">
+          <label htmlFor="login" className="text-[13px] font-bold text-white">
             Email or phone
           </label>
           <input
@@ -62,7 +89,7 @@ export function SignInForm({ notice }: { notice?: string }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <label htmlFor="password" className="text-[13px] font-bold">
+            <label htmlFor="password" className="text-[13px] font-bold text-white">
               Password
             </label>
             <Link
@@ -93,26 +120,13 @@ export function SignInForm({ notice }: { notice?: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="glow h-[54px] rounded-[14px] bg-text text-base font-extrabold text-bg disabled:opacity-60"
+          className="glow h-[54px] rounded-[14px] bg-accent text-base font-extrabold text-black disabled:opacity-60"
         >
           {pending ? "Signing in…" : `Sign in as ${current.pickerLabel}`}
         </button>
-        <button
-          type="button"
-          onClick={() => setFaceIdNote(true)}
-          className="flex h-12 items-center justify-center gap-2 rounded-[14px] border border-border text-sm font-bold"
-        >
-          <ScanFace aria-hidden="true" size={18} />
-          Use Face ID
-        </button>
-        {faceIdNote && (
-          <p className="text-center text-xs text-text-2">
-            Face ID comes with the phone app. Use your password for now.
-          </p>
-        )}
       </div>
 
-      <p className="mt-auto text-center text-[13px] text-text-2">
+      <p className="mt-auto text-center text-[13px] text-white/70">
         {current.joinLine}
         {(role === "pro" || role === "owner" || role === "agent") && (
           <>

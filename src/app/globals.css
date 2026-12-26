@@ -95,3 +95,17 @@ body {
 :root:not([data-theme="light"]) .when-light {
   display: none;
 }
+
+/* Glass card used on the sign-in screen. */
+.glass {
+  --text: #fff;
+  --text-2: rgba(255, 255, 255, 0.72);
+  --text-3: rgba(255, 255, 255, 0.45);
+  --bg: #000;
+  --surface: #0d0d0d;
+  --border: #2a2a2a;
+  --accent: #e8b84a;
+  background: color-mix(in srgb, #0b1220 70%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 25%, transparent);
+}
