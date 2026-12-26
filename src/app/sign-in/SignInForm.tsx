@@ -28,17 +28,17 @@ export function SignInForm({ notice }: { notice?: string }) {
   const current = sides.find((s) => s.role === role)!;
 
   return (
-    <form action={action} className="flex flex-1 flex-col gap-[18px]">
+    <form action={action} className="flex flex-1 flex-col gap-3.5">
       <div className="flex flex-col items-center gap-1.5 text-center">
         <button
           type="button"
           onClick={() => setFaceIdNote(true)}
           aria-label="Sign in with Face ID"
-          className="flex size-[84px] items-center justify-center rounded-full border border-accent/70 text-accent"
+          className="flex size-[64px] items-center justify-center rounded-full border border-accent/70 text-accent"
         >
-          <ScanFace aria-hidden="true" size={44} strokeWidth={1.5} />
+          <ScanFace aria-hidden="true" size={34} strokeWidth={1.5} />
         </button>
-        <span className="text-xl font-extrabold">Sign in with Face ID</span>
+        <span className="text-lg font-extrabold">Sign in with Face ID</span>
         {faceIdNote ? (
           <span className="text-xs text-white/70">
             Face ID is coming soon. Use your password for now.
@@ -49,7 +49,7 @@ export function SignInForm({ notice }: { notice?: string }) {
       </div>
       <div className="glowline" />
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 w-full text-center text-sm text-white/80">
+        <legend className="mb-1.5 w-full text-center text-sm text-white/80">
           Or choose your portal
         </legend>
         <input type="hidden" name="role" value={role} />
@@ -63,7 +63,7 @@ export function SignInForm({ notice }: { notice?: string }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setRole(s.role)}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-bold ${on ? "border-accent bg-accent/10 text-white shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_40%,transparent)]" : "border-white/15 text-white/80"}`}
+                className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-bold ${on ? "border-accent bg-accent/10 text-white shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_40%,transparent)]" : "border-white/15 text-white/80"}`}
               >
                 <Icon aria-hidden="true" size={20} className="text-accent" />
                 {s.role === "team" ? "Admin" : s.pickerLabel}
