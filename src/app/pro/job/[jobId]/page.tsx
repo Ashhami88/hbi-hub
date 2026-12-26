@@ -8,7 +8,8 @@ import { earnedThisWeek, tierDeadline } from "@/config/repairs";
 import { getJobPhotos, latestByKind } from "@/lib/job-photos";
 import { formatCents, timeLeft } from "@/lib/money";
 import { getMyJobs, getProJob } from "@/lib/pro-data";
-import { OnMyWay } from "@/components/pro/OnMyWay";
+import { OnMyWay, navigateUrl } from "@/components/pro/OnMyWay";
+import { brand } from "@/config/brand";
 import { JobConversation } from "@/components/jobs/JobConversation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -100,11 +101,20 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
         </div>
         {job.status === "accepted" ? (
           <>
-            <OnMyWay
-              jobId={job.job_id}
-              address={place}
-              startedAt={trip.data?.on_my_way_at ?? null}
-            />
+            {brand.tripSharingEnabled ? (
+              <OnMyWay
+                jobId={job.job_id}
+                address={place}
+                startedAt={trip.data?.on_my_way_at ?? null}
+              />
+            ) : (
+              <a
+                href={navigateUrl(place)}
+                className="flex h-12 items-center justify-center rounded-[14px] border border-border text-sm font-bold"
+              >
+                Open directions in Maps
+              </a>
+            )}
             <CheckInButton jobId={job.job_id} />
           </>
         ) : (

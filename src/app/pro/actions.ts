@@ -4,6 +4,7 @@ import { photoExt } from "@/lib/photo-check";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { brand } from "@/config/brand";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -102,6 +103,7 @@ export async function closeJob(jobId: string): Promise<ActionState> {
 
 /** On my way (live map, docs/plans/live-map.md). The database checks the job is theirs and accepted. */
 export async function startTrip(jobId: string): Promise<ActionState> {
+  if (!brand.tripSharingEnabled) return { error: "Trip sharing is paused." };
   const db = await createClient();
   const { error } = await db.rpc("start_trip", { p_job: jobId });
   if (error) return { error: friendly(error.message) };
@@ -116,6 +118,7 @@ export async function sendTripSpot(
   lng: number,
   accuracyM: number | null,
 ): Promise<ActionState> {
+  if (!brand.tripSharingEnabled) return { error: "Trip sharing is paused." };
   if (![lat, lng].every(Number.isFinite))
     return { error: "That is not a map spot" };
   const db = await createClient();

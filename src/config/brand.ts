@@ -24,6 +24,12 @@ export const brand = {
    * Write it the way a phone dials it, e.g. "+14105550100".
    */
   emergencyPhone: null as string | null,
+  /**
+   * "On my way" location sharing. OFF until the location-sharing privacy and legal
+   * review is done (founder decision 2026-12-26). While off, no screen shows it and
+   * the server refuses trip and location updates.
+   */
+  tripSharingEnabled: false,
   /** Where tenants pay rent for now (OPEN_QUESTIONS 8: stays in Hemlane). */
   rentPayUrl: "https://www.hemlane.com/",
   rentPayLabel: "Pay rent in Hemlane",
