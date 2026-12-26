@@ -72,11 +72,18 @@ export async function getOwnerSettings(userId: string): Promise<OwnerSettings> {
   };
 }
 
+/** The signed-in person's id. Owner screens always filter to it, even for admins who can read everything. */
+async function myId(db: Awaited<ReturnType<typeof createClient>>): Promise<string> {
+  const { data } = await db.auth.getUser();
+  return data.user?.id ?? "00000000-0000-0000-0000-000000000000";
+}
+
 export async function getOwnerProperties(): Promise<OwnerProperty[]> {
   const db = await createClient();
   const { data, error } = await db
     .from("properties")
     .select("id, name, area, address, units(id, label)")
+    .eq("owner_id", await myId(db))
     .order("name");
   if (error) throw new Error(error.message);
   return (data ?? []).map((p) => ({
@@ -90,6 +97,7 @@ export async function getOwnerJobs(): Promise<OwnerJob[]> {
   const { data, error } = await db
     .from("jobs")
     .select(jobColumns)
+    .eq("owner_id", await myId(db))
     .order("requested_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as OwnerJob[];
@@ -101,6 +109,7 @@ export async function getOwnerJob(id: string): Promise<OwnerJob | null> {
     .from("jobs")
     .select(jobColumns)
     .eq("id", id)
+    .eq("owner_id", await myId(db))
     .maybeSingle();
   return (data as unknown as OwnerJob) ?? null;
 }

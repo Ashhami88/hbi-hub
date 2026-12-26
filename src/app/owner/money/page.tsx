@@ -29,10 +29,13 @@ async function Money() {
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
   const db = await createClient();
+  const { data: mine } = await db.from("jobs").select("id").eq("owner_id", user.id);
+  const myJobIds = (mine ?? []).map((j) => j.id);
   const { data, error } = await db
     .from("ledger_entries")
     .select("id, kind, amount_cents, created_at, jobs(title, property:properties(name))")
     .in("kind", ["hold", "refund_owner"])
+    .in("job_id", myJobIds.length ? myJobIds : ["00000000-0000-0000-0000-000000000000"])
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(error.message);
