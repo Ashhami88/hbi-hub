@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { PayButton } from "@/components/owner/JobButtons";
 import { JobPhotos } from "@/components/owner/JobPhotos";
+import { HbiBanner } from "@/components/owner/HbiBanner";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { Section } from "@/components/owner/Section";
 import { ViewAll } from "@/components/owner/ViewAll";
@@ -356,6 +357,7 @@ async function OwnerHome() {
         )}
       </div>
 
+      <HbiBanner />
       <div className="h-6" aria-hidden="true" />
     </div>
   );
