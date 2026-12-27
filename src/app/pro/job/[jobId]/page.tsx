@@ -126,6 +126,7 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
           />
         )}
         <JobConversation jobId={job.job_id} />
+      <JobConversation jobId={job.job_id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
         <Link
           href="/pro"
           className="py-2 text-center text-sm font-semibold text-text-2"
@@ -188,6 +189,7 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
         />
       </div>
       <JobConversation jobId={job.job_id} />
+      <JobConversation jobId={job.job_id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
       <Link
         href="/pro"
         className="flex h-[54px] items-center justify-center rounded-[14px] bg-text text-base font-extrabold text-bg"

@@ -203,6 +203,7 @@ export function TeamJobCard({ job }: { job: TeamCardData }) {
         </p>
       )}
       <JobConversation jobId={job.id} />
+      <JobConversation jobId={job.id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
     </div>
   );
 }
