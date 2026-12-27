@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Plus } from "lucide-react";
 import { dropBlock, pickBlock } from "@/app/agent/actions";
 
 const small =
@@ -29,9 +30,10 @@ export function PickButton({
             setError(r.error ?? "");
           })
         }
-        className={`${small} glow bg-text text-bg`}
+        aria-label="Pick up this block"
+        className="glow grid size-11 place-items-center rounded-xl border-2 border-accent text-accent disabled:opacity-50"
       >
-        {busy ? "Picking…" : "Pick up"}
+        {busy ? <span className="text-[11px] font-extrabold">…</span> : <Plus aria-hidden size={24} strokeWidth={2.5} />}
       </button>
       {error && (
         <span

@@ -69,6 +69,7 @@ export function weekDays(now: Date) {
           ? "Today"
           : d.toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }),
       num: d.toLocaleDateString("en-US", { timeZone: TZ, day: "numeric" }),
+      label: d.toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" }),
     };
   });
 }
