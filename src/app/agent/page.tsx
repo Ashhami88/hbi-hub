@@ -93,7 +93,7 @@ async function AgentHome() {
 
       {!home.license_checked && (
         <Link
-          href="/agent/profile"
+          href="/agent/license"
           className="rise flex items-center gap-3 rounded-2xl border border-signal bg-signal/10 p-3.5 shadow-[0_0_16px_color-mix(in_srgb,var(--signal)_30%,transparent)]"
           style={{ "--i": 1 } as React.CSSProperties}
         >

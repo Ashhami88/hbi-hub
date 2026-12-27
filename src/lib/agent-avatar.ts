@@ -6,7 +6,7 @@ export async function getMyAgentProfile(userId: string) {
   const db = await createClient();
   const { data } = await db
     .from("agent_profiles")
-    .select("license_number,bio,phone,service_areas,avatar_path")
+    .select("license_number,bio,phone,service_areas,avatar_path,license_checked_at,created_at")
     .eq("user_id", userId)
     .maybeSingle();
   let avatarUrl: string | null = null;
@@ -19,6 +19,8 @@ export async function getMyAgentProfile(userId: string) {
     bio: (data?.bio as string | undefined) ?? "",
     phone: (data?.phone as string | undefined) ?? "",
     areas: (data?.service_areas as string[] | undefined) ?? [],
+    licenseCheckedAt: (data?.license_checked_at as string | null | undefined) ?? null,
+    addedAt: (data?.created_at as string | undefined) ?? null,
     avatarUrl,
   };
 }

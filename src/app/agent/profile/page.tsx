@@ -56,9 +56,9 @@ async function Profile() {
             <span className="text-[15px] text-text-2">HBI Showing Agent</span>
             <div className="flex flex-wrap gap-2">
               {verified ? (
-                <span className="flex items-center gap-1 rounded-full border border-signal bg-signal/15 px-2.5 py-1 text-xs font-bold"><ShieldCheck aria-hidden size={14} /> Verified</span>
+                <Link href="/agent/license" className="flex items-center gap-1 rounded-full border border-signal bg-signal/15 px-2.5 py-1 text-xs font-bold"><ShieldCheck aria-hidden size={14} /> Verified ›</Link>
               ) : (
-                <span className="flex items-center gap-1 rounded-full border border-warn px-2.5 py-1 text-xs font-bold text-warn"><Clock aria-hidden size={14} /> License pending</span>
+                <Link href="/agent/license" className="flex items-center gap-1 rounded-full border border-warn px-2.5 py-1 text-xs font-bold text-warn"><Clock aria-hidden size={14} /> License pending ›</Link>
               )}
             </div>
             {since && <span className="text-xs text-text-2">Member since {since}</span>}
