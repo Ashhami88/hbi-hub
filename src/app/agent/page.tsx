@@ -6,6 +6,7 @@ import { Loading, guardSide } from "@/components/SideGuard";
 import { baltimoreDate, blockTime, blockHours, standingLevel, standingRule } from "@/config/showings";
 import { getAgentData, greeting, placeOf } from "@/lib/agent-data";
 import { formatCents } from "@/lib/money";
+import { getMyLeads } from "@/lib/agent-leads";
 
 export default function Page() {
   return (
@@ -21,7 +22,7 @@ const box = "rounded-2xl border border-border bg-surface";
 async function AgentHome() {
   const { user, blocked } = await guardSide("agent");
   if (!user) return blocked;
-  const data = await getAgentData();
+  const [data, leads] = await Promise.all([getAgentData(), getMyLeads(user.id)]);
   if (!data) return <p className="pt-6 text-sm text-warn">Couldn&apos;t load your home. Please refresh.</p>;
   const { home, fees } = data;
   const now = new Date();
@@ -153,6 +154,20 @@ async function AgentHome() {
       </section>
 
       <Link
+        href="/agent/leads"
+        className="rise flex items-center gap-3 rounded-2xl border border-border bg-gradient-to-br from-surface-2 to-surface p-3.5"
+      >
+        <Users aria-hidden size={26} className="shrink-0 text-accent" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[15px] font-extrabold">My Renter Leads</span>
+          <span className="text-xs text-text-2">
+            {leads.length === 0 ? "Your own mini CRM. Add your first lead." : `${leads.filter((l) => !l.nurture).length} active · ${leads.filter((l) => l.status === "new" && !l.nurture).length} new`}
+          </span>
+        </span>
+        <ChevronRight aria-hidden size={20} className="shrink-0 text-accent" />
+      </Link>
+
+      <Link
         href="/agent/blocks"
         className="glow rise flex h-[56px] items-center justify-center gap-2 rounded-2xl bg-accent text-base font-extrabold text-bg"
         style={{ "--i": 7 } as React.CSSProperties}
@@ -163,9 +178,8 @@ async function AgentHome() {
 
       <section aria-label="Coming soon" className="flex flex-col gap-2">
         <span className="text-[11px] font-bold tracking-[1.2px] text-text-2">COMING SOON</span>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {[
-            { Icon: Users, label: "Rental leads" },
             { Icon: Home, label: "Properties" },
             { Icon: Handshake, label: "Owner opportunities" },
           ].map(({ Icon, label }) => (
