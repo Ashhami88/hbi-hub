@@ -1,3 +1,4 @@
+import { SkylineHeader } from "@/components/SkylineHeader";
 import { Suspense } from "react";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { getEarningsBreakdown, getMoneyTimeline } from "@/lib/pro-data";
@@ -21,12 +22,7 @@ async function Money() {
   ]);
   return (
     <div className="flex flex-col gap-4 pt-2">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-extrabold">Money</h1>
-        <p className="text-[13px] text-text-2">
-          Every dollar, when it moved, and why.
-        </p>
-      </div>
+      <SkylineHeader title="Money" sub="Every dollar, when it moved, and why." />
       <div className="grid grid-cols-2 gap-2">
         {[
           ["Paid this week", earn.paid_week_cents, "Mon to Sun, from your money log", true],
@@ -36,7 +32,7 @@ async function Money() {
         ].map(([label, cents, note, gold]) => (
           <div
             key={String(label)}
-            className={`flex flex-col gap-1 rounded-2xl border bg-surface p-3 ${gold ? "border-accent" : "border-border"}`}
+            className={`rise flex flex-col gap-1 rounded-2xl border bg-gradient-to-br from-accent/10 via-surface to-surface p-3 ${gold ? "border-accent glow" : "border-accent/40"}`}
           >
             <span className="text-xs text-text-2">{label}</span>
             <span className={`text-lg font-extrabold ${gold ? "text-accent" : ""}`}>

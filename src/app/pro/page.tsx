@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { AutoRefresh } from "@/components/pro/AutoRefresh";
 import { IdentityCard } from "@/components/pro/IdentityCard";
@@ -51,19 +52,21 @@ async function Offers() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <section className="flex flex-col gap-0.5 pt-1">
-        <div className="flex flex-col gap-0.5">
-        <h1 className="text-2xl font-extrabold">
-          {greeting}
-          {first ? (
-            <>
-              , <span className="text-accent">{first}</span>
-            </>
-          ) : null}
-        </h1>
-        <span className="text-[13px] text-text-2">Pro Portal</span>
+      <div className="rise relative -mx-5 overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-[position:70%_55%]" style={{ backgroundImage: "url(/images/owner-skyline.jpg)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/65 to-bg/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-bg to-transparent" />
+        <div className="relative flex items-center gap-4 px-5 py-6">
+          <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
+            <Avatar url={avatarUrl} name={identity.full_name || first || "Pro"} size={80} />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[15px] text-text-2">{greeting}</span>
+            <h1 className="truncate text-[30px] leading-none font-extrabold text-accent">{first || "Pro"}</h1>
+            <span className="text-[13px] text-text-2">HBI Pro Portal</span>
+          </div>
         </div>
-      </section>
+      </div>
 
       <IdentityCard identity={identity} avatarUrl={avatarUrl} />
 
@@ -91,7 +94,7 @@ async function Offers() {
           areaMatch={serviceAreaMatch(myArea, offer.area).status}
         />
       ) : (
-        <div className="mt-6 flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface p-6 text-center">
+        <div className="rise mt-6 flex flex-col items-center gap-2 rounded-[18px] border border-accent/40 bg-gradient-to-br from-accent/10 via-surface to-surface p-6 text-center">
           <span className="text-lg font-bold">No offers right now</span>
           <span className="text-sm leading-normal text-text-2">
             When an owner pays for a repair, the offer shows here. This screen
@@ -121,7 +124,7 @@ function Tile({
   href?: string;
   gold?: boolean;
 }) {
-  const cls = `flex min-h-[92px] flex-col gap-1 rounded-2xl border bg-surface p-3.5 ${gold ? "border-accent glow" : "border-border"}`;
+  const cls = `rise glow flex min-h-[92px] flex-col gap-1 rounded-2xl border bg-gradient-to-br from-accent/10 via-surface to-surface p-3.5 ${gold ? "border-accent" : "border-accent/40"}`;
   const body = (
     <>
       <span className="text-xs text-text-2">{label}</span>
