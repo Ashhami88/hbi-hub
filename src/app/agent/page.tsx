@@ -66,6 +66,26 @@ async function AgentHome() {
             <span className="text-[15px] font-bold">{greeting(now)},</span>
             <span className="truncate text-[34px] leading-none font-extrabold text-accent">{first}</span>
             <span className="pt-1 text-[13px] text-text-2">HBI Showings &amp; Leasing</span>
+            <Link href="/agent/profile" aria-label={`Standing: ${level}`} className="mt-2 flex w-full max-w-[220px] flex-col gap-1">
+              <span className="flex items-baseline justify-between text-xs font-bold">
+                <span className="text-text-2">Standing</span>
+                <span className={level === "Great" ? "text-good-text" : level === "Good" ? "text-accent" : "text-warn"}>{level}</span>
+              </span>
+              <span
+                className="relative h-2.5 overflow-hidden rounded-full bg-surface-2/80 ring-1 ring-border"
+                role="meter"
+                aria-valuenow={home.score}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <span
+                  className={`absolute inset-y-0 left-0 rounded-full ${level === "Great" ? "bg-good shadow-[0_0_10px_var(--good)]" : level === "Good" ? "bg-accent" : "bg-warn"}`}
+                  style={{ width: `${home.score}%` }}
+                />
+                <span aria-hidden className="absolute inset-y-0 left-[70%] w-px bg-text/40" />
+                <span aria-hidden className="absolute inset-y-0 left-[90%] w-px bg-text/40" />
+              </span>
+            </Link>
           </div>
         </div>
       </div>
@@ -99,21 +119,6 @@ async function AgentHome() {
             <Icon aria-hidden size={26} className="text-accent" />
             <span className="pt-1.5 text-[15px] font-bold">{label}</span>
             <span className="text-[34px] leading-none font-extrabold">{value}</span>
-            {label === "Agent Standing" && (
-              <div
-                className="my-1 h-2 w-full overflow-hidden rounded-full bg-surface-2"
-                role="meter"
-                aria-label="Standing"
-                aria-valuenow={home.score}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className={`h-full rounded-full ${level === "Great" ? "bg-good shadow-[0_0_8px_var(--good)]" : level === "Good" ? "bg-accent" : "bg-warn"}`}
-                  style={{ width: `${home.score}%` }}
-                />
-              </div>
-            )}
             <span className="text-xs text-text-2">{sub}</span>
           </Link>
         ))}
