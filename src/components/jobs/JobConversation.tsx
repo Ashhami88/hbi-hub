@@ -11,8 +11,20 @@ import type { JobMessage } from "@/config/messages";
 
 const refreshEvery = 20_000;
 
-export function JobConversation({ jobId }: { jobId: string }) {
-  const [open, setOpen] = useState(false);
+export function JobConversation({
+  jobId,
+  channel = "tenant",
+  title = "Job messages",
+  who = "this job's tenant, assigned pro and HBI Operations/Admin",
+  startOpen = false,
+}: {
+  jobId: string;
+  channel?: "tenant" | "owner";
+  title?: string;
+  who?: string;
+  startOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(startOpen);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<JobMessage[]>([]);
@@ -22,7 +34,7 @@ export function JobConversation({ jobId }: { jobId: string }) {
   const followTail = useRef(true);
 
   const reload = useCallback(async () => {
-    const result = await loadJobMessages(jobId);
+    const result = await loadJobMessages(jobId, channel);
     if (result.error) {
       setError(result.error);
       return;
@@ -30,7 +42,7 @@ export function JobConversation({ jobId }: { jobId: string }) {
     setError(null);
     setMessages(result.messages ?? []);
     setLoaded(true);
-  }, [jobId]);
+  }, [jobId, channel]);
 
   useEffect(() => {
     if (open && !loaded) void reload();
@@ -54,7 +66,7 @@ export function JobConversation({ jobId }: { jobId: string }) {
     if (busy || !draft.trim()) return;
     setBusy(true);
     setError(null);
-    const result = await sendJobMessage(jobId, draft);
+    const result = await sendJobMessage(jobId, draft, channel);
     if (result.error) {
       setError(result.error);
       setBusy(false);
@@ -75,7 +87,7 @@ export function JobConversation({ jobId }: { jobId: string }) {
         className="flex min-h-10 items-center gap-2 text-left text-sm font-extrabold"
       >
         <MessageSquare aria-hidden="true" size={17} />
-        Job messages
+        {title}
         <span className="ml-auto text-xs font-semibold text-text-2">
           {open ? "Hide" : "Open"}
         </span>
@@ -84,8 +96,7 @@ export function JobConversation({ jobId }: { jobId: string }) {
       {open && (
         <>
           <p className="text-xs leading-snug text-text-2">
-            Only this job&apos;s tenant, assigned pro and HBI Operations/Admin
-            can read these messages. Don&apos;t send phone numbers, entry codes
+            Only {who} can read these messages. Don&apos;t send phone numbers, entry codes
             or payment details.
           </p>
           <div

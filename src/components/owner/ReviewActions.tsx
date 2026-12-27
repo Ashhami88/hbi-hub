@@ -7,7 +7,7 @@ import { ApproveButton } from "./JobButtons";
 import { primaryButton, secondaryButton } from "./Section";
 
 /** Under review: Approve, or Report a problem (pick a reason, add a photo, Send to HBI). */
-export function ReviewActions({ jobId }: { jobId: string }) {
+export function ReviewActions({ jobId, reportOnly = false }: { jobId: string; reportOnly?: boolean }) {
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState("");
   const [photoName, setPhotoName] = useState("");
@@ -29,10 +29,12 @@ export function ReviewActions({ jobId }: { jobId: string }) {
 
   if (!reporting)
     return (
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-2">
-          <ApproveButton jobId={jobId} />
-        </div>
+      <div className={reportOnly ? "grid grid-cols-1 gap-2" : "grid grid-cols-2 gap-2"}>
+        {!reportOnly && (
+          <div className="flex flex-col gap-2">
+            <ApproveButton jobId={jobId} />
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setReporting(true)}

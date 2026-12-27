@@ -249,3 +249,22 @@ export async function savePropertyFinancials(
   refreshOwner();
   return { done: "Saved." };
 }
+
+/** Ask the pro or HBI one question about finished work. One per job; the review deadline moves after they reply. */
+export async function askQuestion(jobId: string, body: string): Promise<ActionState> {
+  const text = body.trim();
+  if (!text) return { error: "Write your question first." };
+  if (text.length > 2000) return { error: "Keep it under 2,000 characters." };
+  const db = await createClient();
+  const { error } = await db.rpc("ask_clarification", { p_job: jobId, p_body: text });
+  if (error) return { error: friendly(error.message) };
+  refreshOwner();
+  return { done: "Sent. You'll get a notice when they answer, and your review time moves out." };
+}
+
+/** Mark every notice read, then refresh the Requests screens. */
+export async function markOwnerNoticesRead(): Promise<void> {
+  const db = await createClient();
+  await db.rpc("mark_my_job_notifications_read");
+  refreshOwner();
+}

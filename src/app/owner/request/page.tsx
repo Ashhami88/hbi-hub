@@ -64,9 +64,14 @@ async function RequestTab({
       </Link>
       {jobs.length > 0 && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="text-[11px] font-bold tracking-[1.2px] text-text-2">
-            YOUR REPAIRS
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[11px] font-bold tracking-[1.2px] text-text-2">
+              YOUR REPAIRS
+            </h2>
+            <Link href="/owner/requests" className="text-[12px] font-bold text-accent">
+              Command center ›
+            </Link>
+          </div>
           {jobs.map((j) => (
             <Link
               key={j.id}

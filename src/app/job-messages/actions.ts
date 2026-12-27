@@ -10,10 +10,10 @@ export type JobMessagesResult = {
   error?: string;
 };
 
-export async function loadJobMessages(jobId: string): Promise<JobMessagesResult> {
+export async function loadJobMessages(jobId: string, channel: "tenant" | "owner" = "tenant"): Promise<JobMessagesResult> {
   if (!uuid.test(jobId)) return { error: "This job could not be opened." };
   const db = await createClient();
-  const { data, error } = await db.rpc("job_messages_for", { p_job: jobId });
+  const { data, error } = await db.rpc("job_messages_for", { p_job: jobId, p_channel: channel });
   if (error)
     return {
       error: "Messages could not be loaded. Check that you can access this job.",
@@ -24,6 +24,7 @@ export async function loadJobMessages(jobId: string): Promise<JobMessagesResult>
 export async function sendJobMessage(
   jobId: string,
   body: string,
+  channel: "tenant" | "owner" = "tenant",
 ): Promise<{ error?: string }> {
   if (!uuid.test(jobId)) return { error: "This job could not be opened." };
   if (typeof body !== "string" || body.trim().length === 0)
@@ -35,6 +36,7 @@ export async function sendJobMessage(
   const { error } = await db.rpc("send_job_message", {
     p_job: jobId,
     p_body: body,
+    p_channel: channel,
   });
   if (!error) return {};
 

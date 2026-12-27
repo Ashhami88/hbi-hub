@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { ResidentRow } from "@/lib/portfolio";
 import type { PropertyFinancials } from "@/lib/financials";
+import type { NotificationRow } from "@/lib/requests";
 import type {
   JobRoute,
   JobStatus,
@@ -39,6 +40,9 @@ export type OwnerJob = {
   reviewed_at: string | null;
   cancelled_at: string | null;
   pro_id: string | null;
+  /** Locked onto the job when it was sent. null/undefined = treated as on. */
+  review_auto_approve?: boolean | null;
+  clarification_asked_at?: string | null;
   property: { id: string; name: string } | null;
   unit: { label: string } | null;
 };
@@ -59,7 +63,7 @@ export type OwnerSettings = {
 
 const jobColumns =
   "id, job_no, title, issue, tier, route, status, owner_note, pro_amount_cents, fee_percent, fee_cents, total_cents, auto_approved, " +
-  "requested_at, quotes_close_at, paid_at, accepted_at, checked_in_at, closed_at, review_deadline, reviewed_at, cancelled_at, pro_id, " +
+  "requested_at, quotes_close_at, paid_at, accepted_at, checked_in_at, closed_at, review_deadline, reviewed_at, cancelled_at, pro_id, review_auto_approve, clarification_asked_at, " +
   "property:properties(id, name), unit:units(label)";
 
 export async function getOwnerSettings(userId: string): Promise<OwnerSettings> {
@@ -206,3 +210,50 @@ export async function getJobQuotes(jobId: string): Promise<OwnerQuote[]> {
 }
 
 export { getJobPhotos, type JobPhoto } from "@/lib/job-photos";
+
+/** The pro's public-facing card for the owner: name, business, trades and the three checks with dates. */
+export type ProCard = {
+  name: string;
+  business: string | null;
+  trades: string[];
+  licenseCheckedAt: string | null;
+  licenseExpiresOn: string | null;
+  insuredCheckedAt: string | null;
+  insuredExpiresOn: string | null;
+  backgroundCheckedAt: string | null;
+};
+
+export async function getProCard(proId: string | null): Promise<ProCard | null> {
+  if (!proId) return null;
+  const db = await createClient();
+  const [name, ver] = await Promise.all([
+    db.rpc("pro_name_for_owner", { p_pro: proId }),
+    db.rpc("pro_verification_for_owner", { p_pro: proId }),
+  ]);
+  const v = ((ver.data ?? []) as {
+    business_name: string | null;
+    trades: string[] | null;
+    license_checked_at: string | null;
+    license_expires_on: string | null;
+    insured_checked_at: string | null;
+    insured_expires_on: string | null;
+    background_checked_at: string | null;
+  }[])[0];
+  return {
+    name: (name.data as string | null) ?? "Your professional",
+    business: v?.business_name ?? null,
+    trades: v?.trades ?? [],
+    licenseCheckedAt: v?.license_checked_at ?? null,
+    licenseExpiresOn: v?.license_expires_on ?? null,
+    insuredCheckedAt: v?.insured_checked_at ?? null,
+    insuredExpiresOn: v?.insured_expires_on ?? null,
+    backgroundCheckedAt: v?.background_checked_at ?? null,
+  };
+}
+
+/** The owner's newest job notifications (the database only returns the signed-in person's own). */
+export async function getOwnerNotifications(limit = 12): Promise<NotificationRow[]> {
+  const db = await createClient();
+  const { data } = await db.rpc("my_job_notifications", { p_limit: limit });
+  return (data ?? []) as NotificationRow[];
+}
