@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Navigation } from "lucide-react";
 import { sendTripSpot, startTrip } from "@/app/pro/actions";
+import { navigateUrl } from "@/lib/maps-url";
 import { clock } from "@/config/repairs";
 
 /** How often the phone's spot is sent while the page is open. */
@@ -13,11 +14,6 @@ type Share =
   | { kind: "asking" }
   | { kind: "on"; sentAt: string | null }
   | { kind: "blocked"; why: string };
-
-/** Google Maps directions to the job. Opens the Maps app on a phone. */
-export function navigateUrl(address: string) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
-}
 
 /**
  * On my way, location sharing and Navigate (spec 3.1: live ETA the tenant can see).
