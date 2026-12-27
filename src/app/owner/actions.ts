@@ -196,6 +196,15 @@ export async function setAutoApproveLimit(cents: number): Promise<ActionState> {
   return { done: "Saved." };
 }
 
+/** Turn "auto-approve finished work after 48 hours" on or off. Locked onto each job when it is sent. */
+export async function setAutoApproveReviews(on: boolean): Promise<ActionState> {
+  const db = await createClient();
+  const { error } = await db.rpc("set_auto_approve_reviews", { p_on: on });
+  if (error) return { error: friendly(error.message) };
+  refreshOwner();
+  return { done: "Saved." };
+}
+
 /** Rate the pro after approved work (stars, would hire again, optional note). Reviews can't be changed later. */
 export async function rateProAction(
   jobId: string,

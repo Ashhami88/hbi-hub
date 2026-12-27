@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { LimitStepper } from "@/components/owner/JobButtons";
+import { ReviewSettings } from "@/components/owner/ReviewSettings";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatCents } from "@/lib/money";
 import { getOwnerSettings } from "@/lib/owner-data";
@@ -42,6 +43,7 @@ async function Profile() {
         </span>
         <LimitStepper cents={settings.autoApproveLimitCents} />
       </div>
+      <ReviewSettings initialOn={settings.autoApproveReviews} windowDays={settings.problemWindowDays} />
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-1">
         <span className="text-sm font-semibold">Light or dark mode</span>
         <ThemeToggle />

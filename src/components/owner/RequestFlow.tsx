@@ -378,6 +378,10 @@ export function RequestFlow({
               {pending ? "Sending…" : "Send request"}
             </button>
           )}
+          <span className="text-xs leading-snug text-text-3">
+            Before you send: when the pro finishes, you have 48 hours to approve, ask one question or report a problem. If your
+            Auto-approve setting is on and you don&apos;t answer, only the finished job is approved. Change it in Profile.
+          </span>
           <span className="text-[13px] leading-snug text-text-2">
             {route === "take_bids"
               ? "Quotes show on this job's page as they come in. If no one quotes, you can switch to an open call or name a price."

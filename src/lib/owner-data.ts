@@ -59,6 +59,10 @@ export type OwnerProperty = {
 export type OwnerSettings = {
   plan: "standard" | "premium";
   autoApproveLimitCents: number;
+  /** Auto-approve finished work after 48 h of silence. On by default. */
+  autoApproveReviews: boolean;
+  /** Days after approval an owner can still report a problem (TEST value). */
+  problemWindowDays: number;
 };
 
 const jobColumns =
@@ -70,10 +74,13 @@ export async function getOwnerSettings(userId: string): Promise<OwnerSettings> {
   const db = await createClient();
   const { data } = await db
     .from("owner_profiles")
-    .select("plan, auto_approve_limit_cents")
+    .select("plan, auto_approve_limit_cents, auto_approve_reviews")
     .eq("user_id", userId)
     .maybeSingle();
+  const { data: app } = await db.from("app_settings").select("problem_window_days").eq("id", 1).maybeSingle();
   return {
+    autoApproveReviews: data?.auto_approve_reviews ?? true,
+    problemWindowDays: Number(app?.problem_window_days ?? 7),
     plan: (data?.plan as OwnerSettings["plan"]) ?? "standard",
     autoApproveLimitCents: data?.auto_approve_limit_cents ?? 7500,
   };
