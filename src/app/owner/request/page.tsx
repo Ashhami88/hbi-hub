@@ -39,8 +39,23 @@ async function RequestTab({
     getOwnerJobs(),
   ]);
 
+  const needsYou = jobs.filter((j) => ["awaiting_payment", "quoting", "in_review"].includes(j.status)).length;
+
   return (
     <div className="flex flex-col gap-6 pt-2">
+      <Link
+        href="/owner/requests"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-accent/60 bg-surface px-4 py-3.5"
+      >
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[11px] font-extrabold tracking-[1.4px] text-accent">COMMAND CENTER</span>
+          <span className="text-[15px] font-extrabold">
+            {needsYou > 0 ? `${needsYou} ${needsYou === 1 ? "request needs" : "requests need"} you` : "Track all your requests live"}
+          </span>
+          <span className="text-xs text-text-2">Status, photos, messages and notices in one place</span>
+        </span>
+        <ChevronRight aria-hidden size={18} className="shrink-0 text-accent" />
+      </Link>
       <RequestFlow
         properties={properties}
         plan={settings.plan}
