@@ -1,4 +1,3 @@
-import { SkylineHeader } from "@/components/SkylineHeader";
 import { Suspense } from "react";
 import { BadgeCheck, BriefcaseBusiness, MapPin, Star } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
@@ -63,8 +62,7 @@ async function Profile() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2 pb-3">
-      <SkylineHeader title="Profile" sub="How owners and HBI see you." />
-      <section className="rise glow flex flex-col items-center gap-3 rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
+      <section className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-4">
         <AvatarUpload url={avatarUrl} name={profile.full_name} />
         <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">
           <h1 className="truncate text-xl font-extrabold">{profile.full_name || "Your profile"}</h1>
@@ -75,7 +73,7 @@ async function Profile() {
 
       <ProProfileForm values={profile} />
 
-      <section className="rise flex flex-col gap-2 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
+      <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
         <h2 className="text-[15px] font-extrabold">Your HBI record</h2>
         {profile.jobs_done < 5 ? (
           <p className="text-[13px] leading-snug text-text-2">
@@ -93,7 +91,7 @@ async function Profile() {
         )}
       </section>
 
-      <section className="rise flex flex-col gap-2 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
+      <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
         <h2 className="text-[15px] font-extrabold">HBI checks</h2>
         <p className="text-xs text-text-2">Only HBI can mark these as checked. Uploading documents is handled through HBI.</p>
         <div className="flex flex-wrap gap-1.5">

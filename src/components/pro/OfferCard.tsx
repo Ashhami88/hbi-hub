@@ -111,7 +111,7 @@ export function OfferCard({
         </span>
       </div>
 
-      <div className="flex flex-col gap-3.5 glass pulse-gold rounded-[20px] border border-accent/70 p-[18px]">
+      <div className="flex flex-col gap-3.5 glass rounded-[20px] border border-accent/70 p-[18px]">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2 text-[17px] font-bold">

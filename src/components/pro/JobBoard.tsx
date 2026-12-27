@@ -1,6 +1,5 @@
 "use client";
 
-import { SkylineHeader } from "@/components/SkylineHeader";
 import { useState, useTransition } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 import { acceptOffer, sendQuote, type ActionState } from "@/app/pro/actions";
@@ -44,7 +43,12 @@ export function JobBoard({ jobs }: { jobs: BoardJob[] }) {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <SkylineHeader title="Job board" sub="Pick your offers. Tap any offer to see the details." />
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-xl font-extrabold">Pick your offers</h2>
+        <span className="text-[13px] text-text-2">
+          Tap any offer to see the details
+        </span>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <div

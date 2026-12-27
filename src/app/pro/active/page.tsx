@@ -1,4 +1,3 @@
-import { SkylineHeader } from "@/components/SkylineHeader";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -38,7 +37,6 @@ async function Active() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <SkylineHeader title="Active jobs" sub="From check-in to review." />
       <OffersActiveSwitch current="active" offers={offers.length} active={working.length} />
       {mine.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface p-6 text-center">
@@ -52,7 +50,7 @@ async function Active() {
           <Link
             key={j.id}
             href={`/pro/job/${j.id}`}
-            className="rise glow flex flex-col gap-3 rounded-2xl border border-accent bg-gradient-to-br from-accent/10 via-surface to-surface px-4 py-3.5"
+            className="flex flex-col gap-3 rounded-2xl border border-accent bg-surface px-4 py-3.5"
           >
             <span className="flex items-start justify-between gap-3">
               <span className="flex flex-col gap-0.5">
