@@ -1,4 +1,5 @@
 import { cache, Suspense } from "react";
+import { HideOnHome } from "@/components/HideOnHome";
 import { SideShell } from "@/components/SideShell";
 import { SideSwitch } from "@/components/SideSwitch";
 import {
@@ -25,9 +26,11 @@ export default function Layout({ children }: LayoutProps<"/team">) {
         </Suspense>
       }
       topTabs={
-        <Suspense fallback={<TopTabsView role="team" only={[]} />}>
-          <TeamTabs />
-        </Suspense>
+        <HideOnHome home="/team">
+          <Suspense fallback={<TopTabsView role="team" only={[]} />}>
+            <TeamTabs />
+          </Suspense>
+        </HideOnHome>
       }
       menu={
         <Suspense fallback={<SideMenuView role="team" tabs={[]} />}>
