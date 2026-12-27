@@ -98,6 +98,21 @@ async function AgentHome() {
             <Icon aria-hidden size={26} className="text-accent" />
             <span className="pt-1.5 text-[15px] font-bold">{label}</span>
             <span className="text-[34px] leading-none font-extrabold">{value}</span>
+            {label === "Agent Standing" && (
+              <div
+                className="my-1 h-2 w-full overflow-hidden rounded-full bg-surface-2"
+                role="meter"
+                aria-label="Standing"
+                aria-valuenow={home.score}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={`h-full rounded-full ${level === "Great" ? "bg-good shadow-[0_0_8px_var(--good)]" : level === "Good" ? "bg-accent" : "bg-warn"}`}
+                  style={{ width: `${home.score}%` }}
+                />
+              </div>
+            )}
             <span className="text-xs text-text-2">{sub}</span>
           </Link>
         ))}
