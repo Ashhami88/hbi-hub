@@ -48,7 +48,7 @@ async function Requests() {
         <div className="flex flex-col gap-1">
           <span className="text-xs font-extrabold tracking-[0.2em] text-accent">REQUESTS</span>
           <h1 className="text-[28px] leading-tight font-extrabold">
-            Command <em className="text-accent">center</em>
+            Live <em className="text-accent">tracker</em>
           </h1>
           <span className="flex items-center gap-2 text-[12px] text-text-2">
             <LiveDot /> Live · refreshes every 30 seconds
