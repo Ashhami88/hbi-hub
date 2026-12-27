@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ChevronDown as HistoryChevron,
   Bell,
   Camera,
   Check,
@@ -297,4 +298,23 @@ export function timelineOf(j: OwnerJob): TimelineItem[] {
     j.cancelled_at ? { label: "Cancelled", at: j.cancelled_at } : null,
   ];
   return out.filter((x): x is TimelineItem => !!x);
+}
+
+/** HISTORY as a closed card: the latest step on the line, the full timeline when opened. */
+export function HistoryCard({ items, className }: { items: TimelineItem[]; className: string }) {
+  const latest = items[items.length - 1];
+  return (
+    <details className={`${className} group`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[11px] font-extrabold tracking-[1.4px] text-text-2">HISTORY · {items.length}</span>
+          {latest && <span className="truncate text-[13px] font-semibold">Latest: {latest.label}</span>}
+        </span>
+        <HistoryChevron aria-hidden size={18} className="shrink-0 text-text-2 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pt-3">
+        <Timeline items={items} />
+      </div>
+    </details>
+  );
 }

@@ -13,7 +13,7 @@ import { ReviewActions } from "@/components/owner/ReviewActions";
 import { cardClass } from "@/components/owner/styles";
 import { AskQuestion } from "@/components/owner/AskQuestion";
 import { JobConversation } from "@/components/jobs/JobConversation";
-import { LiveDot, ProCardView, StageTracker, Timeline, laneStyle, timelineOf } from "@/components/owner/RequestParts";
+import { HistoryCard, LiveDot, ProCardView, StageTracker, laneStyle, timelineOf } from "@/components/owner/RequestParts";
 import { attention } from "@/lib/requests";
 import {
   cancelRule,
@@ -313,10 +313,7 @@ async function Tracker({
         </section>
       )}
 
-      <section className={`${cardClass} gap-3`}>
-        <h2 className="text-[11px] font-extrabold tracking-[1.4px] text-text-2">HISTORY</h2>
-        <Timeline items={timelineOf(job)} />
-      </section>
+      <HistoryCard items={timelineOf(job)} className={cardClass} />
 
       {inWindow && (
         <section className={`${cardClass} gap-2`}>
