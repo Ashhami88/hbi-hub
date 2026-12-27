@@ -11,7 +11,7 @@ export async function pickBlock(id: string): Promise<{ error?: string }> {
   const db = await createClient();
   const { error } = await db.rpc("pick_block", { p_block: id });
   if (error) return { error: friendly(error.message) };
-  revalidatePath("/agent");
+  revalidatePath("/agent", "layout");
   return {};
 }
 
@@ -19,6 +19,6 @@ export async function dropBlock(id: string): Promise<{ error?: string }> {
   const db = await createClient();
   const { error } = await db.rpc("drop_block", { p_block: id });
   if (error) return { error: friendly(error.message) };
-  revalidatePath("/agent");
+  revalidatePath("/agent", "layout");
   return {};
 }
