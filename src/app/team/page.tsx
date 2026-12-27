@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { Avatar } from "@/components/Avatar";
+import { Brain, Briefcase, Coins, Crown, KeyRound, UserPlus, Users, Wrench } from "lucide-react";
+import { getMyAvatarUrl } from "@/lib/pro-avatar";
 import Link from "next/link";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { NotForYourRole, canWorkJobs } from "@/components/team/StaffOnly";
@@ -28,6 +31,14 @@ const edge = {
   wait: "bg-accent",
   review: "bg-accent",
 } as const;
+const tiles = [
+  { href: "/team/jobs", label: "Maintenance", Icon: Wrench },
+  { href: "/team/showings", label: "Leasing", Icon: KeyRound },
+  { href: "/team/leads", label: "Leads", Icon: UserPlus },
+  { href: "/team/residents", label: "People", Icon: Users },
+  { href: "/team/money", label: "Finance", Icon: Coins },
+  { href: "/team/team", label: "Team", Icon: Briefcase },
+];
 const stat =
   "flex flex-col gap-0.5 rounded-2xl border border-border bg-surface p-3";
 
@@ -90,6 +101,7 @@ async function Today() {
 
   const now = new Date();
   const db = await createClient();
+  const avatarUrl = await getMyAvatarUrl(user.id);
   const [{ jobs, cards, reportCards, names, place }, numbers, activity, spots] =
     await Promise.all([
       loadControl(now),
@@ -124,10 +136,6 @@ async function Today() {
     })),
   ];
   const needCount = items.length;
-  const needLine =
-    needCount === 0
-      ? "All clear today"
-      : `${needCount} ${needCount === 1 ? "thing needs" : "things need"} you today`;
 
   // Jobs completed (closed by the pro) on each of the last 7 days, Baltimore time.
   const day = (d: Date) =>
@@ -153,10 +161,77 @@ async function Today() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <div className="flex flex-col gap-[3px]">
-        <h2 className="text-[22px] font-extrabold">Welcome back, {first}</h2>
-        <span className="text-[13px] text-text-2">{needLine}</span>
+      <div className="rise relative -mx-5 overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-[position:70%_55%]" style={{ backgroundImage: "url(/images/owner-skyline.jpg)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/65 to-bg/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-bg to-transparent" />
+        <div className="relative flex items-center gap-4 px-5 py-6">
+          <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
+            <Avatar url={avatarUrl} name={user.fullName || "HBI"} size={80} />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="truncate text-[26px] leading-none font-extrabold">
+              Welcome, <span className="text-accent">{first}</span>
+            </h1>
+            <span className="text-[13px] text-text-2">HBI Team · Command Access</span>
+            <span className="flex w-fit items-center gap-1.5 rounded-full border border-accent px-3 py-1 text-xs font-extrabold text-accent">
+              <Crown aria-hidden size={13} /> {user.teamRole ? teamRoleLabels[user.teamRole] : "Team"}
+            </span>
+          </div>
+        </div>
       </div>
+
+      <div className="grid grid-cols-3 gap-2.5">
+        {tiles.map(({ href, label, Icon }, i) => (
+          <Link
+            key={href}
+            href={href}
+            className="rise glow flex h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border border-accent/60 bg-gradient-to-br from-accent/10 via-surface to-surface text-[13px] font-bold"
+            style={{ "--i": i } as React.CSSProperties}
+          >
+            <Icon aria-hidden size={26} className="text-accent" />
+            {label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="rise flex flex-col gap-1 rounded-2xl border border-signal bg-signal/10 p-3.5 shadow-[0_0_16px_color-mix(in_srgb,var(--signal)_30%,transparent)]" style={{ "--i": 6 } as React.CSSProperties}>
+        <span className="flex items-center gap-2 text-[15px] font-extrabold">
+          <Brain aria-hidden size={22} className="text-accent" /> HBI INTELLIGENCE
+          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold text-text-2">Coming soon</span>
+        </span>
+        <span className="text-xs text-text-2">Not built yet. Everything on this screen is done by your team, and the numbers are real.</span>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-[20px] font-extrabold">
+          Action Required
+          {needCount > 0 && <span className="flex size-6 items-center justify-center rounded-full bg-warn text-xs font-extrabold text-bg">{needCount}</span>}
+        </span>
+        <Link href="/team/jobs" className="text-[13px] font-bold text-accent">View All →</Link>
+      </div>
+      {needCount === 0 && <span className="text-sm font-bold text-good-text">All clear. Nothing needs you right now.</span>}
+      {items.slice(0, 3).map((n) => (
+        <div key={n.id} className="rise flex items-center gap-3 rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/10 via-surface to-surface p-3">
+          <div className={`w-[5px] self-stretch rounded-full ${n.edge}`} />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-sm font-bold">{n.title}</span>
+            <span className="truncate text-xs text-text-2">{n.sub}</span>
+          </div>
+          {n.kind === "wait" ? (
+            <RemindButton jobId={n.id} />
+          ) : (
+            <Link href={n.href} className="flex h-9 items-center whitespace-nowrap rounded-full bg-accent px-3.5 text-xs font-extrabold text-bg">
+              {n.kind === "dispute" ? "Decide" : n.kind === "report" ? "Open" : "View"}
+            </Link>
+          )}
+        </div>
+      ))}
+      {needCount > 3 && (
+        <Link href="/team/jobs" className="text-center text-sm font-semibold text-text-2">See all {needCount} in Jobs</Link>
+      )}
+
+      <span className="pt-1 text-[11px] font-bold tracking-[1.2px] text-text-2">TODAY AT A GLANCE</span>
 
       {/* Phones: one column. Computers: numbers, map and Needs you on the left; chart and feed on the right. */}
       <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -199,49 +274,6 @@ async function Today() {
           </div>
 
           <TeamMap pins={pins} />
-
-          <span className="text-[11px] font-bold tracking-[1.2px] text-text-2">
-            NEEDS YOU
-          </span>
-          {needCount === 0 && (
-            <span className="text-sm font-bold text-good-text">
-              All clear. Nothing needs you right now.
-            </span>
-          )}
-          {items.slice(0, 3).map((n) => (
-            <div
-              key={n.id}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3"
-            >
-              <div className={`w-[5px] self-stretch rounded-full ${n.edge}`} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-sm font-bold">{n.title}</span>
-                <span className="truncate text-xs text-text-2">{n.sub}</span>
-              </div>
-              {n.kind === "wait" ? (
-                <RemindButton jobId={n.id} />
-              ) : (
-                <Link
-                  href={n.href}
-                  className="flex h-9 items-center whitespace-nowrap rounded-full bg-accent px-3.5 text-xs font-extrabold text-bg"
-                >
-                  {n.kind === "dispute"
-                    ? "Decide"
-                    : n.kind === "report"
-                      ? "Open"
-                      : "View"}
-                </Link>
-              )}
-            </div>
-          ))}
-          {needCount > 3 && (
-            <Link
-              href="/team/jobs"
-              className="text-center text-sm font-semibold text-text-2"
-            >
-              See all {needCount} in Jobs
-            </Link>
-          )}
         </div>
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3.5">
