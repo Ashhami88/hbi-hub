@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { BadgeCheck, Clock } from "lucide-react";
+import { BadgeCheck, Briefcase, Clock, FileText, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -21,46 +22,80 @@ async function Profile() {
   const data = await getAgentData();
   const home = data?.home;
   const level = home ? standingLevel(home.score) : null;
+  const db = await createClient();
+  const [{ data: auth }, { data: prof }, { data: ap }] = await Promise.all([
+    db.auth.getUser(),
+    db.from("profiles").select("created_at").eq("id", user.id).maybeSingle(),
+    db.from("agent_profiles").select("license_number").eq("user_id", user.id).maybeSingle(),
+  ]);
+  const email = auth.user?.email ?? "";
+  const since = prof?.created_at
+    ? new Date(prof.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/New_York" })
+    : "";
+  const verified = !!home?.license_checked;
+  const card = "rise flex flex-col gap-2 rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/10 via-surface to-surface p-4 shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_18%,transparent)]";
+  const head = "flex items-center gap-2 text-[17px] font-extrabold";
   return (
-    <div className="flex flex-col gap-3.5 pt-2">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
-        <Avatar name={user.fullName || "Agent"} size={56} />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-lg font-extrabold">{user.fullName}</span>
-          <span className="text-[13px] text-text-2">Showing agent</span>
+    <div className="flex flex-col gap-4 pt-1">
+      <div className="rise relative -mx-5 overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-[position:70%_55%]" style={{ backgroundImage: "url(/images/owner-skyline.jpg)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/65 to-bg/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-bg to-transparent" />
+        <div className="relative flex items-center gap-4 px-5 py-6">
+          <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
+            <Avatar name={user.fullName || "Agent"} size={92} />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="flex items-center gap-2 text-[26px] leading-tight font-extrabold">
+              <span className="truncate">{user.fullName}</span>
+              {verified && <BadgeCheck aria-label="Verified" size={24} className="shrink-0 text-accent" />}
+            </h1>
+            <span className="text-[15px] text-text-2">HBI Showing Agent</span>
+            <div className="flex flex-wrap gap-2">
+              {verified ? (
+                <span className="flex items-center gap-1 rounded-full border border-signal bg-signal/15 px-2.5 py-1 text-xs font-bold"><ShieldCheck aria-hidden size={14} /> Verified</span>
+              ) : (
+                <span className="flex items-center gap-1 rounded-full border border-warn px-2.5 py-1 text-xs font-bold text-warn"><Clock aria-hidden size={14} /> License pending</span>
+              )}
+            </div>
+            {since && <span className="text-xs text-text-2">Member since {since}</span>}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-        <span className="text-[15px] font-bold">License</span>
-        {home?.license_checked ? (
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-good-text">
-            <BadgeCheck aria-hidden size={18} /> Checked by HBI
-          </span>
-        ) : (
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-warn">
-            <Clock aria-hidden size={18} /> HBI is still checking your license
-          </span>
-        )}
-        <span className="text-xs text-text-3">
-          Showings are for licensed agents working under HBI&apos;s broker.
-        </span>
-      </div>
+      <section className={card} style={{ "--i": 1 } as React.CSSProperties}>
+        <h2 className={head}><FileText aria-hidden size={20} className="text-accent" /> About Me</h2>
+        <span className="text-[13px] text-text-3">Your bio will go here. Coming soon.</span>
+      </section>
+
+      <section className={card} style={{ "--i": 2 } as React.CSSProperties}>
+        <h2 className={head}><Briefcase aria-hidden size={20} className="text-accent" /> Professional Info</h2>
+        <dl className="flex flex-col divide-y divide-border text-[14px]">
+          <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">License Number</dt><dd className="text-text-2">{ap?.license_number || "Not added yet"}</dd></div>
+          <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">License Status</dt><dd className={verified ? "font-bold text-good-text" : "font-bold text-warn"}>{verified ? "Verified by HBI" : "HBI is checking"}</dd></div>
+          <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">Works under</dt><dd className="text-text-2">HBI&apos;s broker</dd></div>
+        </dl>
+      </section>
+
+      <section className={card} style={{ "--i": 3 } as React.CSSProperties}>
+        <h2 className={head}><MapPin aria-hidden size={20} className="text-accent" /> Service Areas</h2>
+        <span className="text-[13px] text-text-3">Pick the areas you cover. Coming soon.</span>
+      </section>
+
+      {email && (
+        <section className={card} style={{ "--i": 4 } as React.CSSProperties}>
+          <h2 className={head}><Mail aria-hidden size={20} className="text-accent" /> Contact Information</h2>
+          <span className="text-[14px] text-text-2">{email}</span>
+        </section>
+      )}
 
       {home && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
+        <div className="rise flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4" style={{ "--i": 5 } as React.CSSProperties}>
           <div className="flex items-center justify-between">
             <span className="text-[15px] font-bold">Standing</span>
             <span className="text-[15px] font-extrabold text-accent">{level}</span>
           </div>
-          <div
-            className="h-2 overflow-hidden rounded-full bg-surface-2"
-            role="meter"
-            aria-label="Standing"
-            aria-valuenow={home.score}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
+          <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="meter" aria-label="Standing" aria-valuenow={home.score} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full bg-accent" style={{ width: `${home.score}%` }} />
           </div>
           <span className="text-xs text-text-3">
