@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight, CalendarCheck, CalendarDays, Coins, Gauge, Handshake, Home, Layers, ShieldCheck, TrendingUp, Users } from "lucide-react";
-import { Skyline } from "@/components/Skyline";
 import { Avatar } from "@/components/Avatar";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { baltimoreDate, blockTime, blockHours, standingLevel, standingRule } from "@/config/showings";
@@ -51,11 +50,14 @@ async function AgentHome() {
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div className="rise relative -mx-5 overflow-hidden" style={{ "--i": 0 } as React.CSSProperties}>
-        <div aria-hidden className="night-only pointer-events-none absolute inset-x-0 bottom-0 opacity-80">
-          <Skyline />
-        </div>
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/60 to-transparent" />
-        <div className="relative flex items-center gap-3.5 px-5 py-4">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-cover bg-[position:70%_40%]"
+          style={{ backgroundImage: "url(/images/owner-skyline.jpg)" }}
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/55 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-bg to-transparent" />
+        <div className="relative flex min-h-[170px] items-center gap-3.5 px-5 py-6">
           <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
             <Avatar name={user.fullName || "Agent"} size={72} />
           </span>
