@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { AutoRefresh } from "@/components/pro/AutoRefresh";
 import { IdentityCard } from "@/components/pro/IdentityCard";
@@ -51,17 +52,21 @@ async function Offers() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <section className="flex flex-col gap-0.5 pt-1">
-        <h1 className="text-2xl font-extrabold">
-          {greeting}
-          {first ? (
-            <>
-              , <span className="text-accent">{first}</span>
-            </>
-          ) : null}
-        </h1>
-        <span className="text-[13px] text-text-2">Pro Portal</span>
-      </section>
+      <div className="rise relative -mx-5 overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-[position:70%_55%]" style={{ backgroundImage: "url(/images/owner-skyline.jpg)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/65 to-bg/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-bg to-transparent" />
+        <div className="relative flex items-center gap-4 px-5 py-6">
+          <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
+            <Avatar url={avatarUrl} name={identity.full_name || first || "Pro"} size={80} />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[15px] text-text-2">{greeting}</span>
+            <h1 className="truncate text-[30px] leading-none font-extrabold text-accent">{first || "Pro"}</h1>
+            <span className="text-[13px] text-text-2">HBI Pro Portal</span>
+          </div>
+        </div>
+      </div>
 
       <IdentityCard identity={identity} avatarUrl={avatarUrl} />
 
