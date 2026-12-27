@@ -32,6 +32,6 @@ test("standing levels and the 24-hour rule", () => {
   expect(isLateDrop("2026-12-19T16:00:00Z", now)).toBe(false);
   const w = weekDays(now);
   expect(w).toHaveLength(7);
-  expect(w[0]).toEqual({ date: "2026-12-18", dow: "Today", num: "18" });
+  expect(w[0]).toEqual({ date: "2026-12-18", dow: "Today", num: "18", label: "Dec 18" });
   expect(w[1].dow).toBe("Sat");
 });
