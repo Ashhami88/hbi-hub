@@ -83,9 +83,6 @@ async function RequestTab({
             <h2 className="text-[11px] font-bold tracking-[1.2px] text-text-2">
               YOUR REPAIRS
             </h2>
-            <Link href="/owner/requests" className="text-[12px] font-bold text-accent">
-              Live tracker ›
-            </Link>
           </div>
           {jobs.map((j) => (
             <Link
