@@ -1,4 +1,3 @@
-import { SkylineHeader } from "@/components/SkylineHeader";
 import { Suspense } from "react";
 import { BadgeCheck, BriefcaseBusiness, MapPin, Star } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
@@ -63,7 +62,6 @@ async function Profile() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2 pb-3">
-      <SkylineHeader title="Profile" sub="How owners and HBI see you." />
       <section className="rise glow flex flex-col items-center gap-3 rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
         <AvatarUpload url={avatarUrl} name={profile.full_name} />
         <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">

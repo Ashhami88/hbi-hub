@@ -90,7 +90,7 @@ export function SideShell({
         extra={header}
         hub={hubLook}
         showTheme={role !== "owner"}
-        skylineSrc={role === "owner" ? "/images/owner-skyline.jpg" : undefined}
+        skylineSrc={role === "owner" || role === "pro" ? "/images/owner-skyline.jpg" : undefined}
       />
       {side.tabStyle === "top" &&
         (topTabs ?? (

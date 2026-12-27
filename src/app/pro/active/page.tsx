@@ -1,4 +1,3 @@
-import { SkylineHeader } from "@/components/SkylineHeader";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -38,7 +37,6 @@ async function Active() {
 
   return (
     <div className="flex flex-col gap-3.5 pt-2">
-      <SkylineHeader title="Active jobs" sub="From check-in to review." />
       <OffersActiveSwitch current="active" offers={offers.length} active={working.length} />
       {mine.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface p-6 text-center">
