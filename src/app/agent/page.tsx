@@ -7,6 +7,7 @@ import { baltimoreDate, blockTime, blockHours, standingLevel, standingRule } fro
 import { getAgentData, greeting, placeOf } from "@/lib/agent-data";
 import { formatCents } from "@/lib/money";
 import { getMyLeads } from "@/lib/agent-leads";
+import { getMyAgentProfile } from "@/lib/agent-avatar";
 
 export default function Page() {
   return (
@@ -22,7 +23,7 @@ const box = "rounded-2xl border border-border bg-surface";
 async function AgentHome() {
   const { user, blocked } = await guardSide("agent");
   if (!user) return blocked;
-  const [data, leads] = await Promise.all([getAgentData(), getMyLeads(user.id)]);
+  const [data, leads, me] = await Promise.all([getAgentData(), getMyLeads(user.id), getMyAgentProfile(user.id)]);
   if (!data) return <p className="pt-6 text-sm text-warn">Couldn&apos;t load your home. Please refresh.</p>;
   const { home, fees } = data;
   const now = new Date();
@@ -60,7 +61,7 @@ async function AgentHome() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-bg to-transparent" />
         <div className="relative flex min-h-[170px] items-center gap-3.5 px-5 py-6">
           <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
-            <Avatar name={user.fullName || "Agent"} size={72} />
+            <Avatar url={me.avatarUrl} name={user.fullName || "Agent"} size={72} />
           </span>
           <div className="flex min-w-0 flex-col">
             <span className="text-[15px] font-bold">{greeting(now)},</span>

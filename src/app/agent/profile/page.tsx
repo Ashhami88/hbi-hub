@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { BadgeCheck, Briefcase, Clock, FileText, Mail, MapPin, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getMyAgentProfile } from "@/lib/agent-avatar";
 import { Avatar } from "@/components/Avatar";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -23,10 +26,10 @@ async function Profile() {
   const home = data?.home;
   const level = home ? standingLevel(home.score) : null;
   const db = await createClient();
-  const [{ data: auth }, { data: prof }, { data: ap }] = await Promise.all([
+  const [{ data: auth }, { data: prof }, ap] = await Promise.all([
     db.auth.getUser(),
     db.from("profiles").select("created_at").eq("id", user.id).maybeSingle(),
-    db.from("agent_profiles").select("license_number").eq("user_id", user.id).maybeSingle(),
+    getMyAgentProfile(user.id),
   ]);
   const email = auth.user?.email ?? "";
   const since = prof?.created_at
@@ -43,7 +46,7 @@ async function Profile() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-bg to-transparent" />
         <div className="relative flex items-center gap-4 px-5 py-6">
           <span className="rounded-full p-[3px] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_55%,transparent)] ring-2 ring-accent">
-            <Avatar name={user.fullName || "Agent"} size={92} />
+            <Avatar url={ap.avatarUrl} name={user.fullName || "Agent"} size={92} />
           </span>
           <div className="flex min-w-0 flex-col gap-1.5">
             <h1 className="flex items-center gap-2 text-[26px] leading-tight font-extrabold">
@@ -59,19 +62,22 @@ async function Profile() {
               )}
             </div>
             {since && <span className="text-xs text-text-2">Member since {since}</span>}
+            <Link href="/agent/profile/edit" className="mt-1 flex w-fit items-center gap-1.5 rounded-full border border-accent px-3 py-1 text-xs font-extrabold text-accent">
+              <Pencil aria-hidden size={13} /> Edit profile
+            </Link>
           </div>
         </div>
       </div>
 
       <section className={card} style={{ "--i": 1 } as React.CSSProperties}>
         <h2 className={head}><FileText aria-hidden size={20} className="text-accent" /> About Me</h2>
-        <span className="text-[13px] text-text-3">Your bio will go here. Coming soon.</span>
+        {ap.bio ? <p className="text-[14px] leading-snug text-text-2">{ap.bio}</p> : <Link href="/agent/profile/edit" className="text-[13px] font-bold text-accent">Add your bio ›</Link>}
       </section>
 
       <section className={card} style={{ "--i": 2 } as React.CSSProperties}>
         <h2 className={head}><Briefcase aria-hidden size={20} className="text-accent" /> Professional Info</h2>
         <dl className="flex flex-col divide-y divide-border text-[14px]">
-          <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">License Number</dt><dd className="text-text-2">{ap?.license_number || "Not added yet"}</dd></div>
+          <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">License Number</dt><dd className="text-text-2">{ap.licenseNumber || "Not added yet"}</dd></div>
           <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">License Status</dt><dd className={verified ? "font-bold text-good-text" : "font-bold text-warn"}>{verified ? "Verified by HBI" : "HBI is checking"}</dd></div>
           <div className="flex justify-between gap-3 py-2.5"><dt className="font-bold">Works under</dt><dd className="text-text-2">HBI&apos;s broker</dd></div>
         </dl>
@@ -79,13 +85,21 @@ async function Profile() {
 
       <section className={card} style={{ "--i": 3 } as React.CSSProperties}>
         <h2 className={head}><MapPin aria-hidden size={20} className="text-accent" /> Service Areas</h2>
-        <span className="text-[13px] text-text-3">Pick the areas you cover. Coming soon.</span>
+        {ap.areas.length ? (
+          <div className="flex flex-wrap gap-2">
+            {ap.areas.map((a) => (
+              <span key={a} className="rounded-full border border-border bg-surface-2 px-3 py-1.5 text-[13px] font-semibold">{a}</span>
+            ))}
+          </div>
+        ) : (
+          <Link href="/agent/profile/edit" className="text-[13px] font-bold text-accent">Add your service areas ›</Link>
+        )}
       </section>
 
-      {email && (
+      {(email || ap.phone) && (
         <section className={card} style={{ "--i": 4 } as React.CSSProperties}>
           <h2 className={head}><Mail aria-hidden size={20} className="text-accent" /> Contact Information</h2>
-          <span className="text-[14px] text-text-2">{email}</span>
+          <span className="text-[14px] text-text-2">{ap.phone ? `${ap.phone} · ` : ""}{email}</span>
         </section>
       )}
 
