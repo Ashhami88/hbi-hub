@@ -16,13 +16,33 @@ import { createClient } from "@/lib/supabase/server";
 export default function Page({ params }: PageProps<"/pro/job/[jobId]">) {
   return (
     <Suspense fallback={<Loading />}>
-      <Job params={params} />
+      <JobSafe params={params} />
     </Suspense>
   );
 }
 
 const field = "flex flex-col gap-[3px]";
 const fieldLabel = "text-xs text-text-2";
+
+/** Temporary: shows the real reason instead of a blank crash page, so it can be fixed. */
+async function JobSafe({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
+  try {
+    return await Job({ params });
+  } catch (e) {
+    const digest = (e as { digest?: string })?.digest;
+    if (typeof digest === "string" && digest.startsWith("NEXT_")) throw e;
+    console.error("pro job page failed", e);
+    const msg = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 300) : "Unknown error";
+    return (
+      <div className="flex flex-col gap-2 rounded-2xl border border-warn bg-surface p-4 text-sm">
+        <span className="font-extrabold">This job could not open</span>
+        <span className="text-text-2">Please send this line to HBI:</span>
+        <code className="break-words text-xs">{msg}</code>
+        <Link href="/pro/active" className="pt-1 font-bold text-accent">‹ Back to Active jobs</Link>
+      </div>
+    );
+  }
+}
 
 async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
   const { user, blocked } = await guardSide("pro");
