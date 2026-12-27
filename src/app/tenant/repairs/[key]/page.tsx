@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { JobConversation } from "@/components/jobs/JobConversation";
+import { JobChat } from "@/components/jobs/JobChat";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
@@ -212,7 +212,7 @@ async function RepairDetail({
         </div>
       )}
 
-      {job && <JobConversation jobId={job.job_id} />}
+      {job && <JobChat jobId={job.job_id} channels={[{ id: "tenant", label: "Pro & HBI", who: "this job's tenant, assigned pro and HBI Operations/Admin" }]} />}
 
       {canReopen && (
         <Link

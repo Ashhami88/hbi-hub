@@ -12,7 +12,7 @@ import { AutoRefresh } from "@/components/pro/AutoRefresh";
 import { ReviewActions } from "@/components/owner/ReviewActions";
 import { cardClass } from "@/components/owner/styles";
 import { AskQuestion } from "@/components/owner/AskQuestion";
-import { JobConversation } from "@/components/jobs/JobConversation";
+import { JobChat } from "@/components/jobs/JobChat";
 import { HistoryCard, LiveDot, ProCardView, StageTracker, laneStyle, timelineOf } from "@/components/owner/RequestParts";
 import { attention } from "@/lib/requests";
 import {
@@ -283,11 +283,9 @@ async function Tracker({
       </section>
 
       {canMessage && (
-        <JobConversation
+        <JobChat
           jobId={job.id}
-          channel="owner"
-          title="Messages with your pro and HBI"
-          who="you, this job's assigned pro and HBI Operations/Admin"
+          channels={[{ id: "owner", label: "Pro & HBI", who: "you, this job's assigned pro and HBI Operations/Admin" }]}
           startOpen={job.status === "in_review" && !!job.clarification_asked_at}
         />
       )}

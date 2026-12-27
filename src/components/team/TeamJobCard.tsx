@@ -1,7 +1,7 @@
 "use client";
 
 import { RefNo } from "@/components/RefNo";
-import { JobConversation } from "@/components/jobs/JobConversation";
+import { JobChat, type ChatChannel } from "@/components/jobs/JobChat";
 import { useState, useTransition } from "react";
 import {
   cancelJobForOwner,
@@ -12,6 +12,11 @@ import {
   type ActionState,
 } from "@/app/team/actions";
 import type { TeamKind } from "@/config/repairs";
+
+const chatChannels: ChatChannel[] = [
+  { id: "tenant", label: "Tenant", who: "this job's tenant, the assigned pro and HBI Operations/Admin" },
+  { id: "owner", label: "Owner", who: "the property owner, the assigned pro and HBI Operations/Admin" },
+];
 
 export type CardPhoto = { label: string; url: string | null };
 
@@ -202,8 +207,7 @@ export function TeamJobCard({ job }: { job: TeamCardData }) {
           {state.error}
         </p>
       )}
-      <JobConversation jobId={job.id} />
-      <JobConversation jobId={job.id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
+      <JobChat jobId={job.id} channels={chatChannels} inline />
     </div>
   );
 }

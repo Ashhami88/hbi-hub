@@ -11,7 +11,7 @@ import { getMyJobs, getProJob } from "@/lib/pro-data";
 import { OnMyWay } from "@/components/pro/OnMyWay";
 import { navigateUrl } from "@/lib/maps-url";
 import { brand } from "@/config/brand";
-import { JobConversation } from "@/components/jobs/JobConversation";
+import { JobChat, type ChatChannel } from "@/components/jobs/JobChat";
 import { createClient } from "@/lib/supabase/server";
 
 export default function Page({ params }: PageProps<"/pro/job/[jobId]">) {
@@ -21,6 +21,11 @@ export default function Page({ params }: PageProps<"/pro/job/[jobId]">) {
     </Suspense>
   );
 }
+
+const chatChannels: ChatChannel[] = [
+  { id: "tenant", label: "Tenant", who: "this job's tenant, the assigned pro and HBI Operations/Admin" },
+  { id: "owner", label: "Owner", who: "the property owner, the assigned pro and HBI Operations/Admin" },
+];
 
 const field = "flex flex-col gap-[3px]";
 const fieldLabel = "text-xs text-text-2";
@@ -146,8 +151,7 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
             photos={{ before: photos.before?.url, after: photos.after?.url }}
           />
         )}
-        <JobConversation jobId={job.job_id} />
-      <JobConversation jobId={job.job_id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
+        <JobChat jobId={job.job_id} channels={chatChannels} />
         <Link
           href="/pro"
           className="py-2 text-center text-sm font-semibold text-text-2"
@@ -209,8 +213,7 @@ async function Job({ params }: Pick<PageProps<"/pro/job/[jobId]">, "params">) {
           value={formatCents(earnedThisWeek(mine))}
         />
       </div>
-      <JobConversation jobId={job.job_id} />
-      <JobConversation jobId={job.job_id} channel="owner" title="Owner messages" who="the property owner, the assigned pro and HBI Operations/Admin" />
+      <JobChat jobId={job.job_id} channels={chatChannels} />
       <Link
         href="/pro"
         className="flex h-[54px] items-center justify-center rounded-[14px] bg-text text-base font-extrabold text-bg"
