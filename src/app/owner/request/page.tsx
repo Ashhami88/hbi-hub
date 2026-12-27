@@ -48,7 +48,7 @@ async function RequestTab({
         className="flex items-center justify-between gap-3 rounded-2xl border border-accent/60 bg-surface px-4 py-3.5"
       >
         <span className="flex flex-col gap-0.5">
-          <span className="text-[11px] font-extrabold tracking-[1.4px] text-accent">COMMAND CENTER</span>
+          <span className="text-[11px] font-extrabold tracking-[1.4px] text-accent">LIVE TRACKER</span>
           <span className="text-[15px] font-extrabold">
             {needsYou > 0 ? `${needsYou} ${needsYou === 1 ? "request needs" : "requests need"} you` : "Track all your requests live"}
           </span>
@@ -84,7 +84,7 @@ async function RequestTab({
               YOUR REPAIRS
             </h2>
             <Link href="/owner/requests" className="text-[12px] font-bold text-accent">
-              Command center ›
+              Live tracker ›
             </Link>
           </div>
           {jobs.map((j) => (

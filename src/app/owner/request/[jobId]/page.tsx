@@ -171,7 +171,7 @@ async function Tracker({
     <div className="flex flex-col gap-4 pt-2">
       {live && <AutoRefresh seconds={30} />}
       <Link href="/owner/requests" className="flex items-center gap-1 text-[13px] font-bold text-accent">
-        <ArrowLeft aria-hidden size={16} /> Command center
+        <ArrowLeft aria-hidden size={16} /> Live tracker
       </Link>
 
       {justSent ? (
