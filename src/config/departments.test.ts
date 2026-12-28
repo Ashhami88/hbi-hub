@@ -45,9 +45,10 @@ describe("department list", () => {
 
 describe("connected departments", () => {
   it("only adds screens for departments whose database rules are connected", () => {
-    const r = tabsFor({ roleTabs: [], departmentIds: ["property_operations", "finance"], fullAccess: false });
+    const r = tabsFor({ roleTabs: [], departmentIds: ["property_operations", "administration"], fullAccess: false });
     expect(r).toContain("jobs");
-    expect(r).not.toContain("money");
+    expect(r).not.toContain("team");
+    expect(tabsFor({ roleTabs: [], departmentIds: ["finance"], fullAccess: false })).toContain("money");
     const rs = tabsFor({ roleTabs: [], departmentIds: ["resident_services"], fullAccess: false });
     expect(rs).toEqual(expect.arrayContaining(["residents", "updates", "showings", "leads"]));
     expect(rs).not.toContain("jobs");

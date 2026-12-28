@@ -129,3 +129,17 @@ describe("Resident Services opens the resident, update, showing and lead rules",
     for (const f of fns) expect((await tenant.db.rpc(f)).data).toBe(false);
   });
 });
+
+describe("Finance opens the money rules", () => {
+  test("a Finance member counts as money staff; Operations and tenants still don't", async () => {
+    expect((await ops.db.rpc("is_money_staff")).data).toBe(false);
+    await secret
+      .from("department_members")
+      .upsert({ user_id: ops.id, department_id: "finance", active: true, level: "member" }, { onConflict: "user_id,department_id" });
+    expect((await ops.db.rpc("is_money_staff")).data).toBe(true);
+    expect((await books.db.rpc("is_money_staff")).data).toBe(true);
+    expect((await admin.db.rpc("is_money_staff")).data).toBe(true);
+    expect((await tenant.db.rpc("is_money_staff")).data).toBe(false);
+    await secret.from("department_members").delete().eq("user_id", ops.id).eq("department_id", "finance");
+  });
+});
