@@ -47,8 +47,8 @@ export const connectedDepartments: DepartmentId[] = [
   "people_support",
 ];
 
-/** Today is the landing page for everyone on the team, in no department. */
-export const alwaysOpenTabs = ["today"];
+/** Today and Tickets open for everyone on the team. Tickets lists only the tickets of the departments a person is in. */
+export const alwaysOpenTabs = ["today", "tickets"];
 
 export function departmentLabel(id: string): string {
   return departments.find((d) => d.id === id)?.label ?? id;

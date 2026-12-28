@@ -106,6 +106,7 @@ export const sides: Side[] = [
     tabs: [
       { id: "today", label: "Today", href: "/team" },
       { id: "jobs", label: "Jobs", href: "/team/jobs" },
+      { id: "tickets", label: "Tickets", href: "/team/tickets" },
       { id: "updates", label: "Updates", href: "/team/updates" },
       { id: "showings", label: "Showings", href: "/team/showings" },
       { id: "leads", label: "Leads", href: "/team/leads" },
