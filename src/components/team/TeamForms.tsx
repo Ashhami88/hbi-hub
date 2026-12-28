@@ -28,7 +28,12 @@ const agentSees = {
 };
 
 /** Add a team member (spec 3.6): name, email, role (with what it can and cannot see), Send invite. */
-export function AddTeamMemberForm() {
+export function AddTeamMemberForm({
+  departmentChoices = [],
+}: {
+  /** Only passed for Full Access: the departments to tick at invite time. */
+  departmentChoices?: { id: string; name: string }[];
+}) {
   const [state, action, pending] = useActionState<TeamState, FormData>(
     inviteTeamMember,
     {},
@@ -165,6 +170,30 @@ export function AddTeamMemberForm() {
                 They can pick showing blocks once an Admin checks the license.
               </span>
             </>
+          )}
+          {departmentChoices.length > 0 && role !== "agent" && (
+            <fieldset className="flex flex-col gap-0.5 rounded-xl border border-border bg-bg p-3">
+              <legend className="px-1 text-[13px] font-bold">
+                Departments (optional)
+              </legend>
+              {departmentChoices.map((d) => (
+                <label
+                  key={d.id}
+                  className="flex min-h-11 items-center gap-2.5 text-[13px] font-semibold"
+                >
+                  <input
+                    type="checkbox"
+                    name="dept"
+                    value={d.id}
+                    className="size-5 accent-[var(--color-accent)]"
+                  />
+                  {d.name}
+                </label>
+              ))}
+              <span className="text-[11px] text-text-2">
+                They join as Member. You can make them a Lead on Team access.
+              </span>
+            </fieldset>
           )}
           {role === "admin" && (
             <span className="text-xs font-semibold text-warn">

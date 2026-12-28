@@ -8,6 +8,7 @@ import {
   ProCheckToggles,
   TeamNewLinkButton,
 } from "@/components/team/TeamForms";
+import { departments } from "@/config/departments";
 import { teamRoleLabels, type TeamRole } from "@/config/sides";
 import { shortDate } from "@/config/tenant";
 import { createClient } from "@/lib/supabase/server";
@@ -86,7 +87,13 @@ async function Team() {
       )}
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="flex flex-col lg:sticky lg:top-6">
-          <AddTeamMemberForm />
+          <AddTeamMemberForm
+            departmentChoices={
+              user.fullAccess
+                ? departments.map((d) => ({ id: d.id, name: d.label }))
+                : []
+            }
+          />
         </div>
         <div className="flex flex-col gap-3">
           <span className="pt-2 text-[13px] font-bold lg:pt-0">

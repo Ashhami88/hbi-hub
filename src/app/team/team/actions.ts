@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { departments } from "@/config/departments";
 import type { TeamRole } from "@/config/sides";
 import { appOrigin, inviteLink } from "@/lib/invite-links";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
  * asking is an Admin; only then does the server use the secret key.
  */
 export type TeamState = { error?: string; link?: string; name?: string };
+const deptIds: string[] = departments.map((d) => d.id);
 const roles: TeamRole[] = ["admin", "operations", "leasing", "bookkeeper"];
 
 async function adminCheck() {
@@ -103,7 +105,32 @@ export async function inviteTeamMember(
     details: { user_id: userId, team_role: role, agent: isAgent },
   });
 
+  // Full Access can also pick departments at invite time. The database action
+  // runs as the person asking, so it checks Full Access itself and logs it.
+  const chosenDepts = role
+    ? formData.getAll("dept").map(String).filter((d) => deptIds.includes(d))
+    : [];
+  if (chosenDepts.length > 0) {
+    const asMe = await createClient();
+    const results = await Promise.all(
+      chosenDepts.map((d) =>
+        asMe.rpc("set_department_member", {
+          p_user: userId,
+          p_department: d,
+          p_level: "member",
+          p_unit: null,
+        }),
+      ),
+    );
+    if (results.some((r) => r.error))
+      return {
+        error:
+          "The account was made, but the departments were not all set. Open Team access to finish.",
+      };
+  }
+
   revalidatePath("/team/team");
+  revalidatePath("/team/access");
   return {
     link: inviteLink(
       await appOrigin(),
