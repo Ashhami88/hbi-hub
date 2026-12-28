@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/SideGuard";
 import { guardTeamTab } from "@/components/team/StaffOnly";
@@ -74,6 +75,15 @@ async function Team() {
           HBI staff, showing agents and pros. Each role sees only its part.
         </span>
       </div>
+      {user.fullAccess && (
+        <Link
+          href="/team/access"
+          className="flex min-h-12 items-center justify-between rounded-2xl border border-accent px-4 text-sm font-extrabold text-accent"
+        >
+          Team access: departments
+          <span aria-hidden>›</span>
+        </Link>
+      )}
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="flex flex-col lg:sticky lg:top-6">
           <AddTeamMemberForm />
