@@ -42,7 +42,7 @@ beforeAll(async () => {
       reported_by: admin.id,
       issue: "leak",
       details: "ticket test",
-      created_at: new Date(Date.now() - 5 * 3600_000).toISOString(),
+      created_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
     })
     .select("id")
     .single();
@@ -65,9 +65,9 @@ describe("tickets", () => {
     expect((await tenant.db.rpc("tickets_list")).data ?? []).toHaveLength(0);
   });
 
-  test("an old ticket shows ESCALATING (over 4 hours)", async () => {
+  test("a ticket over 1 hour old shows LATE", async () => {
     const t = ((await ops.db.rpc("tickets_list")).data as { source_id: string; flag: string }[]).find((x) => x.source_id === reportId);
-    expect(t?.flag).toBe("escalating");
+    expect(t?.flag).toBe("late");
   });
 
   test("only the department can claim, and the first claim wins", async () => {

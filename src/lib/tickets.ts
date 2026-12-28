@@ -16,7 +16,33 @@ export type Ticket = {
   escalated_at: string | null;
   waiting_minutes: number;
   flag: "late" | "escalating" | null;
+  how?: "hand" | "auto" | null;
 };
+
+export type ResolvedTicket = {
+  source: TicketSource;
+  source_id: string;
+  ref: string;
+  title: string;
+  place: string | null;
+  resolved_at: string;
+  resolved_by_name: string | null;
+};
+
+export type LiveFilter = "waiting" | "mine" | "resolved";
+export const liveFilters: { id: LiveFilter; label: string }[] = [
+  { id: "waiting", label: "Waiting" },
+  { id: "mine", label: "Mine" },
+  { id: "resolved", label: "Resolved today" },
+];
+export function parseLiveFilter(v: unknown): LiveFilter {
+  return liveFilters.some((f) => f.id === v) ? (v as LiveFilter) : "waiting";
+}
+
+/** Longest wait among these tickets, in minutes (0 if none). */
+export function oldestMinutes(list: Ticket[]): number {
+  return list.reduce((m, t) => Math.max(m, t.waiting_minutes), 0);
+}
 
 export type TicketFilter = "all" | "unclaimed" | "mine" | "late" | "escalated";
 export const ticketFilters: { id: TicketFilter; label: string }[] = [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFilter, parseFilter, ticketCounts, waitText, type Ticket } from "./tickets";
+import { applyFilter, oldestMinutes, parseLiveFilter, parseFilter, ticketCounts, waitText, type Ticket } from "./tickets";
 
 const t = (o: Partial<Ticket>): Ticket => ({
   source: "tenant_report", source_id: "x", ref: "#1", title: "Leak", place: null,
@@ -27,5 +27,11 @@ describe("tickets helpers", () => {
     expect(ticketCounts(list)).toEqual({ open: 3, unclaimed: 2, late: 2, escalating: 1 });
     expect(parseFilter("nope")).toBe("unclaimed");
     expect(parseFilter("mine")).toBe("mine");
+  });
+  it("live support helpers", () => {
+    expect(oldestMinutes([])).toBe(0);
+    expect(oldestMinutes([t({ waiting_minutes: 30 }), t({ waiting_minutes: 365 })])).toBe(365);
+    expect(parseLiveFilter("resolved")).toBe("resolved");
+    expect(parseLiveFilter("x")).toBe("waiting");
   });
 });

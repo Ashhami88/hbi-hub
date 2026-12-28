@@ -4,7 +4,7 @@ import { Flag } from "lucide-react";
 import { Loading } from "@/components/SideGuard";
 import { canWorkJobs, guardTeamTab } from "@/components/team/StaffOnly";
 import { FlagTag, Waiting } from "@/components/team/TicketCard";
-import { RouteTicket, TicketButtons } from "@/components/team/TicketParts";
+import { ResolveButton, RouteTicket, TicketButtons } from "@/components/team/TicketParts";
 import { departmentLabel, departments } from "@/config/departments";
 import { isTicketSource, type Ticket } from "@/lib/tickets";
 import { createClient } from "@/lib/supabase/server";
@@ -98,6 +98,9 @@ async function Detail({
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
         <span className="text-[11px] font-bold tracking-[1px] text-text-2">ROUTING</span>
         <TicketButtons source={t.source} id={t.source_id} claimed={!!t.claimed_by} showEscalate={t.department_id !== "people_support"} />
+        {t.department_id === "people_support" && t.claimed_by && (t.claimed_by === user.id || canRoute) && (
+          <ResolveButton source={t.source} id={t.source_id} wide />
+        )}
         {canRoute && (
           <RouteTicket
             source={t.source}

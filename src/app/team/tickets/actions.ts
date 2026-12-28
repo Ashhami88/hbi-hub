@@ -10,12 +10,13 @@ function friendly(message: string): string {
   if (/already has/i.test(message)) return "Someone already has this ticket. Refresh the page.";
   if (/department can claim|department can escalate/i.test(message)) return "Only people in this ticket's department can do that.";
   if (/Lead of this department/i.test(message)) return "Only a department Lead or an Admin can send a ticket to another department.";
+  if (/Only the person who has this ticket/i.test(message)) return "Only the person who has this ticket, or a Lead, can resolve it.";
   if (/closed or does not exist/i.test(message)) return "This ticket is already closed. Refresh the page.";
   return "That didn't work. Try again.";
 }
 
 async function run(
-  fn: "claim_ticket" | "route_ticket" | "escalate_ticket",
+  fn: "claim_ticket" | "route_ticket" | "escalate_ticket" | "resolve_ticket",
   source: string,
   id: string,
   department?: string,
@@ -29,6 +30,7 @@ async function run(
   const { error } = await db.rpc(fn, args);
   if (error) return { error: friendly(error.message) };
   revalidatePath("/team/tickets");
+  revalidatePath("/team/live");
   return { done: true };
 }
 
@@ -44,4 +46,7 @@ export async function routeTicket(
   department: string,
 ): Promise<TicketState> {
   return run("route_ticket", source, id, department);
+}
+export async function resolveTicket(source: string, id: string): Promise<TicketState> {
+  return run("resolve_ticket", source, id);
 }

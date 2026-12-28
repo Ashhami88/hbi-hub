@@ -2,10 +2,11 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Flag, Route, UserCheck } from "lucide-react";
+import { CheckCircle2, Flag, Route, UserCheck } from "lucide-react";
 import {
   claimTicket,
   escalateTicket,
+  resolveTicket,
   routeTicket,
 } from "@/app/team/tickets/actions";
 
@@ -133,6 +134,29 @@ export function RouteTicket({
         className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-[13px] font-bold disabled:opacity-50"
       >
         <Route aria-hidden size={16} /> {busy ? "Sending…" : "Change department"}
+      </button>
+      {state.error && (
+        <p role="alert" className="text-xs font-semibold text-warn">
+          {state.error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Marks a Live Support ticket resolved. The database checks who may. */
+export function ResolveButton({ source, id, wide = false }: { source: string; id: string; wide?: boolean }) {
+  const [busy, start] = useTransition();
+  const [state, setState] = useState<TicketState>({});
+  return (
+    <div className={`flex flex-col gap-1.5 ${wide ? "w-full" : ""}`}>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => start(async () => setState(await resolveTicket(source, id)))}
+        className={`flex items-center justify-center gap-2 rounded-xl border border-good-text px-5 text-[14px] font-extrabold text-good-text disabled:opacity-60 ${wide ? "h-12" : "h-11"}`}
+      >
+        <CheckCircle2 aria-hidden size={17} /> {busy ? "Resolving…" : wide ? "Mark resolved" : "Resolved"}
       </button>
       {state.error && (
         <p role="alert" className="text-xs font-semibold text-warn">

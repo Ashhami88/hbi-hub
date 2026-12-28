@@ -30,7 +30,7 @@ export const departments: Department[] = [
     tabs: ["residents", "updates", "showings", "leads"],
   },
   { id: "finance", label: "Finance", tabs: ["money"] },
-  { id: "people_support", label: "People & Support", tabs: ["applications"] },
+  { id: "people_support", label: "People & Support", tabs: ["applications", "live"] },
   { id: "administration", label: "Administration", tabs: ["team"] },
   { id: "reporting", label: "Reporting & Intelligence", tabs: [] },
 ];
