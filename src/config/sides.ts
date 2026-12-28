@@ -4,7 +4,7 @@
  * drift apart.
  */
 export type AppRole = "pro" | "owner" | "tenant" | "agent" | "team";
-export type TeamRole = "admin" | "operations" | "leasing" | "bookkeeper";
+export type TeamRole = "admin" | "operations" | "leasing" | "bookkeeper" | "support";
 
 export type Tab = { id: string; label: string; href: string };
 
@@ -129,6 +129,7 @@ export const teamRoleLabels: Record<TeamRole, string> = {
   operations: "Operations",
   leasing: "Leasing",
   bookkeeper: "Bookkeeper",
+  support: "Support",
 };
 
 /**
@@ -141,6 +142,7 @@ export const teamTabsByRole: Record<TeamRole, string[]> = {
   operations: ["today", "jobs", "residents"],
   leasing: ["today", "updates", "showings", "leads", "residents"],
   bookkeeper: ["today", "money"],
+  support: ["today"],
 };
 
 /** What each role can and cannot see, in plain words (shown on the Team tab and to blocked screens). */
@@ -175,5 +177,12 @@ export const teamRoleCanSee: Record<
       "HBI fees",
     ],
     cannot: ["Resident details", "Jobs and disputes"],
+  },
+  support: {
+    can: [
+      "Tickets and Live Support (with the People & Support department)",
+      "Applications, view only",
+    ],
+    cannot: ["Money", "Jobs", "Approvals", "Team"],
   },
 };

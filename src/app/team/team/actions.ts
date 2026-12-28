@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export type TeamState = { error?: string; link?: string; name?: string };
 const deptIds: string[] = departments.map((d) => d.id);
-const roles: TeamRole[] = ["admin", "operations", "leasing", "bookkeeper"];
+const roles: TeamRole[] = ["admin", "operations", "leasing", "bookkeeper", "support"];
 
 async function adminCheck() {
   const db = await createClient();
@@ -110,6 +110,8 @@ export async function inviteTeamMember(
   const chosenDepts = role
     ? formData.getAll("dept").map(String).filter((d) => deptIds.includes(d))
     : [];
+  // A Support person with no department can open nothing but Today, so Support always joins People & Support.
+  if (role === "support" && !chosenDepts.includes("people_support")) chosenDepts.push("people_support");
   if (chosenDepts.length > 0) {
     const asMe = await createClient();
     const results = await Promise.all(

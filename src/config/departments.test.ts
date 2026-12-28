@@ -53,4 +53,14 @@ describe("connected departments", () => {
     expect(rs).toEqual(expect.arrayContaining(["residents", "updates", "showings", "leads"]));
     expect(rs).not.toContain("jobs");
   });
+
+  it("gives a Support person only Today until a department is added", () => {
+    expect(teamTabsByRole.support).toEqual(["today"]);
+    const none = tabsFor({ roleTabs: teamTabsByRole.support, departmentIds: [], fullAccess: false });
+    expect(none).not.toContain("money");
+    expect(none).not.toContain("jobs");
+    const withDept = tabsFor({ roleTabs: teamTabsByRole.support, departmentIds: ["people_support"], fullAccess: false });
+    expect(withDept).toEqual(expect.arrayContaining(["tickets", "live", "applications"]));
+    for (const banned of ["money", "jobs", "team", "residents", "leads"]) expect(withDept).not.toContain(banned);
+  });
 });

@@ -17,6 +17,7 @@ const roleOrder: Pick[] = [
   "operations",
   "leasing",
   "bookkeeper",
+  "support",
   "admin",
   "agent",
 ];
@@ -183,8 +184,10 @@ export function AddTeamMemberForm({
                 >
                   <input
                     type="checkbox"
+                    key={role}
                     name="dept"
                     value={d.id}
+                    defaultChecked={role === "support" && d.id === "people_support"}
                     className="size-5 accent-[var(--color-accent)]"
                   />
                   {d.name}
