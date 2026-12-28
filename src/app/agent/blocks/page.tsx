@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { RefNo } from "@/components/RefNo";
 import { blockNo } from "@/config/refs";
-import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
 import { DropButton, PickButton } from "@/components/agent/BlockButtons";
@@ -9,10 +8,10 @@ import { baltimoreDate, blockDay, blockHours, blockTime, isLateDrop, weekDays } 
 import { formatCents } from "@/lib/money";
 import { getAgentData, placeOf as place } from "@/lib/agent-data";
 
-export default function Page(props: PageProps<"/agent/blocks">) {
+export default function Page() {
   return (
     <Suspense fallback={<Loading />}>
-      <Blocks searchParams={props.searchParams} />
+      <Blocks />
     </Suspense>
   );
 }
@@ -20,7 +19,7 @@ export default function Page(props: PageProps<"/agent/blocks">) {
 const card = "flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4";
 
 /** Showing blocks (spec 3.5): pick when you can show homes; drop free up to 24 hours ahead. */
-async function Blocks({ searchParams }: { searchParams: PageProps<"/agent/blocks">["searchParams"] }) {
+async function Blocks() {
   const { user, blocked } = await guardSide("agent");
   if (!user) return blocked;
   const now = new Date();
@@ -29,9 +28,15 @@ async function Blocks({ searchParams }: { searchParams: PageProps<"/agent/blocks
   const { home } = data;
   const { blocks, picks } = home;
   const days = weekDays(now);
-  const sp = await searchParams;
-  const day = days.some((d) => d.date === sp.day) ? String(sp.day) : days[0].date;
-  const dayBlocks = blocks.filter((b) => baltimoreDate(new Date(b.starts_at)) === day);
+  // One scrolling list: today first, then each later day that has blocks.
+  const groups = days
+    .map((d, i) => ({
+      date: d.date,
+      title: `${i === 0 ? "TODAY" : d.dow.toUpperCase()} · ${d.label.toUpperCase()}`,
+      today: i === 0,
+      items: blocks.filter((b) => baltimoreDate(new Date(b.starts_at)) === d.date),
+    }))
+    .filter((g) => g.today || g.items.length > 0);
 
   return (
     <div className="flex flex-col gap-3 pt-2">
@@ -56,81 +61,69 @@ async function Blocks({ searchParams }: { searchParams: PageProps<"/agent/blocks
         </div>
       )}
 
-      <nav aria-label="Pick a day" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-        {days.map((d) => {
-          const set = picks.filter((p) => !p.cancelled && baltimoreDate(new Date(p.starts_at)) === d.date).length;
-          const on = d.date === day;
-          return (
-            <Link
-              key={d.date}
-              href={`/agent/blocks?day=${d.date}`}
-              scroll={false}
-              aria-current={on ? "date" : undefined}
-              className={`flex min-h-[64px] min-w-[84px] shrink-0 flex-col items-center justify-center rounded-2xl border text-center ${on ? "border-accent bg-accent/10 shadow-[0_0_16px_color-mix(in_srgb,var(--accent)_40%,transparent)]" : "border-border bg-surface"}`}
-            >
-              <span className="text-[13px] font-extrabold">{d.dow}</span>
-              <span className="text-[13px] font-bold text-text-2">{d.label}</span>
-              {set > 0 && <span className="text-[10px] font-bold text-accent">{set} set</span>}
-            </Link>
-          );
-        })}
-      </nav>
-
       <h2 className="pt-1 text-lg font-extrabold">Available Showing Blocks</h2>
-      {dayBlocks.length === 0 && (
-        <span className="text-[13px] text-text-2">
-          No open blocks this day. Try another day.
-        </span>
+      {groups.length === 0 && (
+        <span className="text-[13px] text-text-2">No open blocks right now. Check back soon.</span>
       )}
-      <div className="flex flex-col gap-3">
-        {dayBlocks.map((b, i) => {
-          const left = b.spots - b.picked;
-          return (
-            <div
-              key={b.id}
-              className={`${card} rise ${i === 0 ? "border-accent/70 bg-gradient-to-br from-accent/15 to-surface shadow-[0_0_16px_color-mix(in_srgb,var(--accent)_25%,transparent)]" : "border-signal/40 bg-gradient-to-br from-signal/10 to-surface"}`}
-              style={{ "--i": i } as React.CSSProperties}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-1">
-                  <span className="flex flex-wrap items-center gap-2 text-[20px] leading-tight font-extrabold">
-                    {blockTime(b.starts_at, b.ends_at)}
-                    <RefNo value={blockNo(b.block_no)} />
-                  </span>
-                  <span className="flex items-center gap-1.5 text-sm text-text-2">
-                    <MapPin aria-hidden size={15} className="shrink-0 text-accent" />
-                    {place(b)} · {blockHours(b.starts_at, b.ends_at)}
-                  </span>
-                  <span className="text-xs">
-                    Fee if it rents {formatCents(b.fee_cents)} (SAMPLE)
-                  </span>
-                  {b.bonus_cents > 0 && (
-                    <span className="text-xs font-bold text-accent">
-                      Hard to rent: +{formatCents(b.bonus_cents)} bonus
+      {groups.map((g) => (
+        <section key={g.date} className="flex flex-col gap-3">
+          <h3 className="sticky top-0 z-10 -mx-5 bg-bg/95 px-5 py-2 text-[13px] font-extrabold tracking-[1px] text-accent backdrop-blur">
+            {g.title}
+          </h3>
+          {g.items.length === 0 && (
+            <span className="text-[13px] text-text-2">Nothing open today. Keep scrolling for the next days.</span>
+          )}
+          <div className="flex flex-col gap-3">
+        {g.items.map((b, i) => {
+            const left = b.spots - b.picked;
+            return (
+              <div
+                key={b.id}
+                className={`${card} rise ${i === 0 ? "border-accent/70 bg-gradient-to-br from-accent/15 to-surface shadow-[0_0_16px_color-mix(in_srgb,var(--accent)_25%,transparent)]" : "border-signal/40 bg-gradient-to-br from-signal/10 to-surface"}`}
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2 text-[20px] leading-tight font-extrabold">
+                      {blockTime(b.starts_at, b.ends_at)}
+                      <RefNo value={blockNo(b.block_no)} />
                     </span>
+                    <span className="flex items-center gap-1.5 text-sm text-text-2">
+                      <MapPin aria-hidden size={15} className="shrink-0 text-accent" />
+                      {place(b)} · {blockHours(b.starts_at, b.ends_at)}
+                    </span>
+                    <span className="text-xs">
+                      Fee if it rents {formatCents(b.fee_cents)} (SAMPLE)
+                    </span>
+                    {b.bonus_cents > 0 && (
+                      <span className="text-xs font-bold text-accent">
+                        Hard to rent: +{formatCents(b.bonus_cents)} bonus
+                      </span>
+                    )}
+                    <span className="text-xs text-text-3">
+                      {b.mine
+                        ? "You picked this"
+                        : `${left} ${left === 1 ? "spot" : "spots"} left`}
+                    </span>
+                  </div>
+                  {b.mine ? (
+                    <span className="shrink-0 text-xs font-bold text-good-text">
+                      Picked ✓
+                    </span>
+                  ) : (
+                    <PickButton
+                      id={b.id}
+                      full={left <= 0}
+                      disabled={!home.license_checked}
+                    />
                   )}
-                  <span className="text-xs text-text-3">
-                    {b.mine
-                      ? "You picked this"
-                      : `${left} ${left === 1 ? "spot" : "spots"} left`}
-                  </span>
                 </div>
-                {b.mine ? (
-                  <span className="shrink-0 text-xs font-bold text-good-text">
-                    Picked ✓
-                  </span>
-                ) : (
-                  <PickButton
-                    id={b.id}
-                    full={left <= 0}
-                    disabled={!home.license_checked}
-                  />
-                )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+          </div>
+        </section>
+      ))}
 
       <span className="pt-2 text-xs font-bold tracking-[1px] text-text-2">
         MY BLOCKS

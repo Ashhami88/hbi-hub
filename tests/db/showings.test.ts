@@ -204,6 +204,27 @@ describe("agents pick and drop blocks", () => {
     }
   });
 
+  test("an agent can't hold overlapping blocks or ones less than the gap apart", async () => {
+    const day = ahead(5);
+    const a = await make({ p_date: day, p_start: "10:00", p_end: "12:00" });
+    const overlap = await make({ p_date: day, p_start: "11:00", p_end: "13:00" });
+    const tooClose = await make({ p_date: day, p_start: "12:30", p_end: "14:00" });
+    const farEnough = await make({ p_date: day, p_start: "13:00", p_end: "15:00" });
+    expect((await agent.db.rpc("pick_block", { p_block: a })).error).toBeNull();
+    for (const id of [overlap, tooClose])
+      expect(
+        (await agent.db.rpc("pick_block", { p_block: id })).error?.message,
+      ).toMatch(/already have a block at this time/i);
+    expect(
+      (await agent.db.rpc("pick_block", { p_block: farEnough })).error,
+    ).toBeNull();
+    // Dropping the first block frees its time again.
+    await agent.db.rpc("drop_block", { p_block: a });
+    expect(
+      (await agent.db.rpc("pick_block", { p_block: overlap })).error,
+    ).not.toBeNull(); // still too close to the 13:00 block
+  });
+
   test("an unchecked license can't pick", async () => {
     const id = await make();
     await secret
