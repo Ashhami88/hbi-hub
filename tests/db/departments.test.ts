@@ -143,3 +143,19 @@ describe("Finance opens the money rules", () => {
     await secret.from("department_members").delete().eq("user_id", ops.id).eq("department_id", "finance");
   });
 });
+
+describe("People & Support reads applications but cannot decide them", () => {
+  test("a People & Support member can read; a plain team member can't", async () => {
+    const before = await leasing.db.from("applications").select("id");
+    expect(before.data ?? []).toHaveLength(0);
+    await secret
+      .from("department_members")
+      .upsert({ user_id: leasing.id, department_id: "people_support", active: true, level: "member" }, { onConflict: "user_id,department_id" });
+    const { count } = await secret.from("applications").select("id", { count: "exact", head: true });
+    const after = await leasing.db.from("applications").select("id");
+    expect(after.data?.length ?? 0).toBe(count ?? 0);
+    const decide = await leasing.db.rpc("decide_application", { p_id: "00000000-0000-0000-0000-000000000000", p_approve: true });
+    expect(decide.error?.message).toMatch(/Only HBI Admins/i);
+    await secret.from("department_members").delete().eq("user_id", leasing.id).eq("department_id", "people_support");
+  });
+});

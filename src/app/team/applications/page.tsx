@@ -33,6 +33,7 @@ const roleLabel = { owner: "Owner", pro: "Pro", agent: "Agent" } as const;
 async function Applications() {
   const { user, blocked } = await guardTeamTab("applications");
   if (!user) return blocked;
+  const canDecide = user.teamRole === "admin" || user.fullAccess;
   const db = await createClient();
   const { data } = await db
     .from("applications")
@@ -80,7 +81,13 @@ async function Applications() {
           <span className="text-xs text-text-3">
             Applied {shortDate(a.created_at)}
           </span>
-          <ApplicationButtons id={a.id} />
+          {canDecide ? (
+            <ApplicationButtons id={a.id} />
+          ) : (
+            <span className="text-[12px] text-text-2">
+              Only an Admin can approve or decline.
+            </span>
+          )}
         </div>
       ))}
       {done.length > 0 && (

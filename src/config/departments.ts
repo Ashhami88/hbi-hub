@@ -44,6 +44,7 @@ export const connectedDepartments: DepartmentId[] = [
   "property_operations",
   "resident_services",
   "finance",
+  "people_support",
 ];
 
 /** Today is the landing page for everyone on the team, in no department. */
