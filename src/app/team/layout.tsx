@@ -27,11 +27,13 @@ export default function Layout({ children }: LayoutProps<"/team">) {
         </Suspense>
       }
       topTabs={
-        <HideOnHome home="/team">
-          <Suspense fallback={<TopTabsView role="team" only={[]} />}>
-            <TeamTabs />
-          </Suspense>
-        </HideOnHome>
+        <Suspense fallback={null}>
+          <HideOnHome home="/team">
+            <Suspense fallback={<TopTabsView role="team" only={[]} />}>
+              <TeamTabs />
+            </Suspense>
+          </HideOnHome>
+        </Suspense>
       }
       menu={
         <Suspense fallback={<SideMenuView role="team" tabs={[]} />}>

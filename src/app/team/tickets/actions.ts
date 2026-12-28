@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isTicketSource } from "@/lib/tickets";
 
-export type TicketState = { error?: string; done?: boolean };
+type TicketState = { error?: string; done?: boolean };
 
 function friendly(message: string): string {
   if (/already has/i.test(message)) return "Someone already has this ticket. Refresh the page.";
@@ -32,7 +32,16 @@ async function run(
   return { done: true };
 }
 
-export const claimTicket = (source: string, id: string) => run("claim_ticket", source, id);
-export const escalateTicket = (source: string, id: string) => run("escalate_ticket", source, id);
-export const routeTicket = (source: string, id: string, department: string) =>
-  run("route_ticket", source, id, department);
+export async function claimTicket(source: string, id: string): Promise<TicketState> {
+  return run("claim_ticket", source, id);
+}
+export async function escalateTicket(source: string, id: string): Promise<TicketState> {
+  return run("escalate_ticket", source, id);
+}
+export async function routeTicket(
+  source: string,
+  id: string,
+  department: string,
+): Promise<TicketState> {
+  return run("route_ticket", source, id, department);
+}

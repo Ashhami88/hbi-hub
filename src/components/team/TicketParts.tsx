@@ -7,8 +7,9 @@ import {
   claimTicket,
   escalateTicket,
   routeTicket,
-  type TicketState,
 } from "@/app/team/tickets/actions";
+
+type TicketState = { error?: string; done?: boolean };
 
 const input = "h-12 w-full rounded-xl border border-border bg-bg px-3 text-[15px]";
 
