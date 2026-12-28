@@ -71,7 +71,7 @@ async function Blocks() {
             {g.title}
           </h3>
           {g.items.length === 0 && (
-            <span className="text-[13px] text-text-2">Nothing open today. Keep scrolling for the next days.</span>
+            <span className="text-[13px] text-text-2">No blocks right now. Check back later.</span>
           )}
           <div className="flex flex-col gap-3">
         {g.items.map((b, i) => {
