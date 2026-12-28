@@ -101,3 +101,18 @@ describe("department membership", () => {
     expect((data ?? []).length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe("Property Operations opens the job rules", () => {
+  test("a Property Operations member counts as job staff; others still don't", async () => {
+    expect((await books.db.rpc("is_job_staff")).data).toBe(false);
+    await secret
+      .from("department_members")
+      .upsert({ user_id: books.id, department_id: "property_operations", active: true, level: "member" }, { onConflict: "user_id,department_id" });
+    expect((await books.db.rpc("is_job_staff")).data).toBe(true);
+    // Ops and Admin keep what they had.
+    expect((await ops.db.rpc("is_job_staff")).data).toBe(true);
+    expect((await admin.db.rpc("is_job_staff")).data).toBe(true);
+    // Not on the team: never.
+    expect((await tenant.db.rpc("is_job_staff")).data).toBe(false);
+  });
+});

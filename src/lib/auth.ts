@@ -9,6 +9,9 @@ export type CurrentUser = {
   fullName: string;
   roles: AppRole[];
   teamRole: TeamRole | null;
+  /** Department ids this person may open (department_members, plus all for Admin / Full Access). */
+  departmentIds: string[];
+  fullAccess: boolean;
 };
 
 /**
@@ -25,7 +28,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [profile, roles, team] = await Promise.all([
+  const [profile, roles, team, depts] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name")
@@ -34,9 +37,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     supabase.from("user_roles").select("role").eq("user_id", user.id),
     supabase
       .from("team_members")
-      .select("team_role")
+      .select("team_role, full_access")
       .eq("user_id", user.id)
       .maybeSingle(),
+    supabase.rpc("my_departments"),
   ]);
 
   return {
@@ -44,5 +48,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     fullName: profile.data?.full_name ?? "",
     roles: (roles.data ?? []).map((r) => r.role as AppRole),
     teamRole: (team.data?.team_role as TeamRole | undefined) ?? null,
+    departmentIds: ((depts.data ?? []) as { id: string }[]).map((d) => d.id),
+    fullAccess: team.data?.full_access === true,
   };
 });

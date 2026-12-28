@@ -1,10 +1,25 @@
 import { guardSide } from "@/components/SideGuard";
 import { teamRoleCanSee, teamRoleLabels, teamTabsByRole } from "@/config/sides";
+import { tabsFor } from "@/config/departments";
 import type { CurrentUser } from "@/lib/auth";
+
+/** Tabs this person may open: their role's tabs plus their departments' tabs. */
+export function teamTabsForUser(user: CurrentUser): string[] {
+  return tabsFor({
+    roleTabs: user.teamRole ? teamTabsByRole[user.teamRole] : [],
+    departmentIds: user.departmentIds,
+    fullAccess: user.fullAccess,
+  });
+}
 
 /** Jobs and disputes are for Admin and Operations (spec 2.2). */
 export function canWorkJobs(user: CurrentUser) {
-  return user.teamRole === "admin" || user.teamRole === "operations";
+  return (
+    user.teamRole === "admin" ||
+    user.teamRole === "operations" ||
+    user.fullAccess ||
+    user.departmentIds.includes("property_operations")
+  );
 }
 
 /** Residents and invites are for Admin, Operations and Leasing (spec 2.2). */
@@ -17,7 +32,7 @@ export function canManageResidents(user: CurrentUser) {
 }
 
 export function canOpenTeamTab(user: CurrentUser, tab: string) {
-  return !!user.teamRole && teamTabsByRole[user.teamRole].includes(tab);
+  return !!user.teamRole && teamTabsForUser(user).includes(tab);
 }
 
 /**

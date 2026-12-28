@@ -35,10 +35,18 @@ describe("department list", () => {
   });
 
   it("adds a department's screens, and Full Access gets all", () => {
-    const fin = tabsFor({ roleTabs: ["today", "jobs"], departmentIds: ["finance"], fullAccess: false });
-    expect(fin).toContain("money");
+    const fin = tabsFor({ roleTabs: ["today"], departmentIds: ["property_operations"], fullAccess: false });
+    expect(fin).toContain("jobs");
     expect(fin).not.toContain("team");
     const full = tabsFor({ roleTabs: [], departmentIds: [], fullAccess: true });
     expect(full).toEqual(expect.arrayContaining(["jobs", "money", "team", "applications", "leads"]));
+  });
+});
+
+describe("connected departments", () => {
+  it("only adds screens for departments whose database rules are connected", () => {
+    const r = tabsFor({ roleTabs: [], departmentIds: ["property_operations", "finance"], fullAccess: false });
+    expect(r).toContain("jobs");
+    expect(r).not.toContain("money");
   });
 });

@@ -35,6 +35,13 @@ export const departments: Department[] = [
   { id: "reporting", label: "Reporting & Intelligence", tabs: [] },
 ];
 
+/**
+ * Departments whose database rules already accept membership. A department is
+ * added here only in the same step that teaches its database checks about it,
+ * so nobody is shown a screen the database would then refuse.
+ */
+export const connectedDepartments: DepartmentId[] = ["property_operations"];
+
 /** Today is the landing page for everyone on the team, in no department. */
 export const alwaysOpenTabs = ["today"];
 
@@ -58,8 +65,12 @@ export function tabsFor(opts: {
 }): string[] {
   const all = departments.flatMap((d) => d.tabs);
   if (opts.fullAccess) return [...alwaysOpenTabs, ...all];
+  // (Full Access is a database-wide switch, so it already passes every check.)
   const fromDepartments = departments
-    .filter((d) => opts.departmentIds.includes(d.id))
+    .filter(
+      (d) =>
+        connectedDepartments.includes(d.id) && opts.departmentIds.includes(d.id),
+    )
     .flatMap((d) => d.tabs);
   return Array.from(
     new Set([...alwaysOpenTabs, ...opts.roleTabs, ...fromDepartments]),

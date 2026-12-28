@@ -9,7 +9,8 @@ import {
   TopTabs,
   TopTabsView,
 } from "@/components/SideTabs";
-import { getSide, teamTabsByRole } from "@/config/sides";
+import { getSide } from "@/config/sides";
+import { teamTabsForUser } from "@/components/team/StaffOnly";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,7 +46,7 @@ export default function Layout({ children }: LayoutProps<"/team">) {
 
 async function allowed() {
   const user = await getCurrentUser();
-  return user?.teamRole ? teamTabsByRole[user.teamRole] : [];
+  return user?.teamRole ? teamTabsForUser(user) : [];
 }
 
 /** Leads waiting for a person, for the number on the Leads tab. Asked once per page; a failed count shows no number. */
