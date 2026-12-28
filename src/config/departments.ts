@@ -40,7 +40,10 @@ export const departments: Department[] = [
  * added here only in the same step that teaches its database checks about it,
  * so nobody is shown a screen the database would then refuse.
  */
-export const connectedDepartments: DepartmentId[] = ["property_operations"];
+export const connectedDepartments: DepartmentId[] = [
+  "property_operations",
+  "resident_services",
+];
 
 /** Today is the landing page for everyone on the team, in no department. */
 export const alwaysOpenTabs = ["today"];

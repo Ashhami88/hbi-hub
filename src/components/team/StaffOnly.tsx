@@ -27,7 +27,9 @@ export function canManageResidents(user: CurrentUser) {
   return (
     user.teamRole === "admin" ||
     user.teamRole === "operations" ||
-    user.teamRole === "leasing"
+    user.teamRole === "leasing" ||
+    user.fullAccess ||
+    user.departmentIds.includes("resident_services")
   );
 }
 

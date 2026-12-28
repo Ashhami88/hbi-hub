@@ -48,5 +48,8 @@ describe("connected departments", () => {
     const r = tabsFor({ roleTabs: [], departmentIds: ["property_operations", "finance"], fullAccess: false });
     expect(r).toContain("jobs");
     expect(r).not.toContain("money");
+    const rs = tabsFor({ roleTabs: [], departmentIds: ["resident_services"], fullAccess: false });
+    expect(rs).toEqual(expect.arrayContaining(["residents", "updates", "showings", "leads"]));
+    expect(rs).not.toContain("jobs");
   });
 });

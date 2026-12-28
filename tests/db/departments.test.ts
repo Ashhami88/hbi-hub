@@ -116,3 +116,16 @@ describe("Property Operations opens the job rules", () => {
     expect((await tenant.db.rpc("is_job_staff")).data).toBe(false);
   });
 });
+
+describe("Resident Services opens the resident, update, showing and lead rules", () => {
+  test("a Resident Services member passes all four; others don't", async () => {
+    const fns = ["is_resident_staff", "is_updates_staff", "is_showings_staff", "is_leads_staff"];
+    for (const f of fns) expect((await books.db.rpc(f)).data).toBe(false);
+    await secret
+      .from("department_members")
+      .upsert({ user_id: books.id, department_id: "resident_services", active: true, level: "member" }, { onConflict: "user_id,department_id" });
+    for (const f of fns) expect((await books.db.rpc(f)).data).toBe(true);
+    for (const f of fns) expect((await leasing.db.rpc(f)).data).toBe(true);
+    for (const f of fns) expect((await tenant.db.rpc(f)).data).toBe(false);
+  });
+});
