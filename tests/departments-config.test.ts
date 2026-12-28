@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { departments, departmentForTab, tabsFor } from "@/config/departments";
+import { teamTabsByRole } from "@/config/sides";
+
+describe("department list", () => {
+  it("has the six departments", () => {
+    expect(departments.map((d) => d.id)).toEqual([
+      "property_operations",
+      "resident_services",
+      "finance",
+      "people_support",
+      "administration",
+      "reporting",
+    ]);
+  });
+
+  it("puts every existing tab in exactly one department (except Today)", () => {
+    const all = new Set(Object.values(teamTabsByRole).flat());
+    all.delete("today");
+    for (const tab of all) {
+      expect(departments.filter((d) => d.tabs.includes(tab))).toHaveLength(1);
+    }
+  });
+
+  it("finds the department for a tab", () => {
+    expect(departmentForTab("money")?.id).toBe("finance");
+    expect(departmentForTab("today")).toBeUndefined();
+  });
+
+  it("never takes away what a role already had", () => {
+    for (const tabs of Object.values(teamTabsByRole)) {
+      const result = tabsFor({ roleTabs: tabs, departmentIds: [], fullAccess: false });
+      for (const t of tabs) expect(result).toContain(t);
+    }
+  });
+
+  it("adds a department's screens, and Full Access gets all", () => {
+    const fin = tabsFor({ roleTabs: ["today", "jobs"], departmentIds: ["finance"], fullAccess: false });
+    expect(fin).toContain("money");
+    expect(fin).not.toContain("team");
+    const full = tabsFor({ roleTabs: [], departmentIds: [], fullAccess: true });
+    expect(full).toEqual(expect.arrayContaining(["jobs", "money", "team", "applications", "leads"]));
+  });
+});
