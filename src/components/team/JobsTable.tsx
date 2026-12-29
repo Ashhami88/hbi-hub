@@ -22,10 +22,14 @@ function IssueCell({ id, label }: { id: string; label: string }) {
   );
 }
 function Place({ text }: { text: string }) {
+  const [first, ...rest] = text.split(" · ");
   return (
-    <span className="flex items-start gap-1.5 text-[12px] text-text-2">
+    <span className="flex items-start gap-1.5">
       <MapPin aria-hidden size={14} className="mt-0.5 shrink-0 text-accent" />
-      {text}
+      <span className="flex min-w-0 flex-col text-[12px] leading-snug">
+        <span className="font-bold text-text">{first}</span>
+        {rest.length > 0 && <span className="text-text-2">{rest.join(" · ")}</span>}
+      </span>
     </span>
   );
 }

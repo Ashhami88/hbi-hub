@@ -65,18 +65,18 @@ async function Jobs() {
   );
 
   return (
-    <div className="flex flex-col gap-3.5 pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-x-5">
+    <div className="flex flex-col gap-3.5 pt-2 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start xl:gap-x-5">
       <div className="flex min-w-0 flex-col gap-3.5">
         <div className="flex gap-3 pt-1">
           <span className="w-1 shrink-0 rounded-full bg-accent" />
           <div className="flex flex-col">
-            <h1 className="text-[22px] leading-tight font-extrabold lg:text-[28px]">
+            <h1 className="text-[22px] leading-tight font-extrabold xl:text-[26px]">
               Property Operations <span className="text-accent">Command Center</span>
             </h1>
             <span className="text-[13px] text-text-2">Jobs, dispatch, and property work in real time.</span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
           {tiles.map(({ label, n, Icon, cls, icon }) => (
             <div key={label} className={`glow flex items-center gap-3 rounded-2xl border bg-gradient-to-br to-surface px-3 py-3 ${cls}`}>
               <span className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-black/40 ${icon}`}>
@@ -92,7 +92,7 @@ async function Jobs() {
         <JobsTable rows={rows} counts={counts} actionCards={actionCards} />
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-3.5 lg:sticky lg:top-6">
+      <aside className="grid min-w-0 gap-3.5 md:grid-cols-3 md:items-start xl:sticky xl:top-6 xl:flex xl:flex-col">
         <section className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-4">
           <span className="flex items-center gap-2 text-[16px] font-extrabold"><Activity aria-hidden size={18} className="text-accent" /> Activity Feed</span>
           {activity.length === 0 ? (
