@@ -5,6 +5,7 @@ import { getMyAvatarUrl } from "@/lib/pro-avatar";
 import Link from "next/link";
 import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { NotForYourRole, canWorkJobs } from "@/components/team/StaffOnly";
+import { SupportToday } from "@/components/team/SupportToday";
 import { RemindButton } from "@/components/team/RemindButton";
 import { brand } from "@/config/brand";
 import { clock, when } from "@/config/repairs";
@@ -49,6 +50,7 @@ async function Today() {
 
   // Leasing and Bookkeeper get a Today without jobs or job money (spec 2.2).
   if (!canWorkJobs(user)) {
+    if (user.teamRole === "support") return <SupportToday user={user} />;
     const links =
       user.teamRole === "leasing"
         ? [
