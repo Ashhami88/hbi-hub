@@ -1,10 +1,42 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { Droplet, Flame, Lock, MapPin, Search, UserCircle, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { RefNo } from "@/components/RefNo";
 import { ago, type JobRow, type JobStatusChip, type JobTab } from "@/lib/jobs-table";
 
 const PAGE = 10;
+const issueIcon: Record<string, LucideIcon> = { leak: Droplet, no_heat: Flame, lock: Lock, electrical: Zap };
+const ranges = [
+  { id: "7", label: "Last 7 days", days: 7 },
+  { id: "30", label: "Last 30 days", days: 30 },
+  { id: "all", label: "All time", days: 0 },
+];
+function IssueCell({ id, label }: { id: string; label: string }) {
+  const Icon = issueIcon[id] ?? Wrench;
+  return (
+    <span className="flex items-center gap-2 font-bold">
+      <Icon aria-hidden size={16} className="shrink-0 text-accent" />
+      {label}
+    </span>
+  );
+}
+function Place({ text }: { text: string }) {
+  return (
+    <span className="flex items-start gap-1.5 text-[12px] text-text-2">
+      <MapPin aria-hidden size={14} className="mt-0.5 shrink-0 text-accent" />
+      {text}
+    </span>
+  );
+}
+function Who({ name }: { name: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <UserCircle aria-hidden size={18} className="shrink-0 text-text-2" />
+      {name}
+    </span>
+  );
+}
 const tabs: { id: JobTab | "all" | "action"; label: string }[] = [
   { id: "all", label: "All" },
   { id: "action", label: "Needs action" },
@@ -52,15 +84,26 @@ export function JobsTable({
   const [tab, setTab] = useState<string>("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
+  const [prop, setProp] = useState("all");
+  const [range, setRange] = useState("all");
+  const [now] = useState(() => new Date());
+  const props = useMemo(() => [...new Set(rows.map((r) => r.property).filter(Boolean))].sort(), [rows]);
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return rows.filter((r) => (tab === "all" || tab === "action" ? true : r.tab === tab) && (!term || r.search.includes(term)));
-  }, [rows, tab, q]);
+    const days = ranges.find((x) => x.id === range)?.days ?? 0;
+    const since = days ? now.getTime() - days * 86_400_000 : 0;
+    return rows.filter(
+      (r) =>
+        (tab === "all" || tab === "action" ? true : r.tab === tab) &&
+        (prop === "all" || r.property === prop) &&
+        (!since || new Date(r.updatedAt).getTime() >= since) &&
+        (!term || r.search.includes(term)),
+    );
+  }, [rows, tab, q, prop, range, now]);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const cur = Math.min(page, pages - 1);
   const slice = shown.slice(cur * PAGE, cur * PAGE + PAGE);
-  const now = new Date();
 
   return (
     <div className="flex flex-col gap-3">
@@ -93,21 +136,35 @@ export function JobsTable({
         )
       ) : (
         <>
-          <input
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(0);
-            }}
-            placeholder="Search jobs, property, pro…"
-            aria-label="Search jobs"
-            className="h-11 rounded-xl border border-border bg-bg px-3 text-[14px]"
-          />
+          <div className="flex flex-col gap-2 lg:flex-row">
+            <label className="relative min-w-0 flex-1">
+              <Search aria-hidden size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-2" />
+              <input
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="Search jobs, property, pro…"
+                aria-label="Search jobs"
+                className="h-11 w-full rounded-xl border border-border bg-bg pr-3 pl-9 text-[14px]"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-2 lg:flex">
+              <select value={prop} onChange={(e) => { setProp(e.target.value); setPage(0); }} aria-label="Property" className="h-11 rounded-xl border border-border bg-bg px-3 text-[13px] font-bold">
+                <option value="all">All Properties</option>
+                {props.map((p) => (<option key={p} value={p}>{p}</option>))}
+              </select>
+              <select value={range} onChange={(e) => { setRange(e.target.value); setPage(0); }} aria-label="Date range" className="h-11 rounded-xl border border-border bg-bg px-3 text-[13px] font-bold">
+                {ranges.map((x) => (<option key={x.id} value={x.id}>{x.label}</option>))}
+              </select>
+            </div>
+          </div>
           {shown.length === 0 ? (
             <div className="rounded-2xl border border-border bg-surface p-4 text-sm text-text-2">No jobs match.</div>
           ) : (
             <>
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-surface lg:block">
+              <div className="hidden overflow-hidden rounded-2xl border border-accent/30 bg-surface shadow-[0_0_24px_-12px_var(--color-accent)] lg:block">
                 <table className="w-full text-left text-[13px]">
                   <thead className="text-[11px] tracking-wider text-text-2">
                     <tr>
@@ -120,9 +177,9 @@ export function JobsTable({
                     {slice.map((r) => (
                       <tr key={r.id} className="border-t border-border">
                         <td className="px-3 py-3"><RefNo value={r.ref} /></td>
-                        <td className="px-3 py-3 font-bold">{r.issue}</td>
-                        <td className="px-3 py-3 text-[12px] text-text-2">{r.place}</td>
-                        <td className="px-3 py-3">{r.pro}</td>
+                        <td className="px-3 py-3"><IssueCell id={r.issueId} label={r.issue} /></td>
+                        <td className="px-3 py-3"><Place text={r.place} /></td>
+                        <td className="px-3 py-3"><Who name={r.pro} /></td>
                         <td className="px-3 py-3"><Priority p={r.priority} /></td>
                         <td className="px-3 py-3">
                           <span className="flex items-center gap-1.5">
@@ -147,11 +204,12 @@ export function JobsTable({
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2">
                         <RefNo value={r.ref} />
-                        <span className="text-[14px] font-extrabold">{r.issue}</span>
+                        <IssueCell id={r.issueId} label={r.issue} />
                       </span>
                       <span className="text-[14px] font-extrabold">{r.amount}</span>
                     </div>
-                    <span className="text-[12px] text-text-2">{r.place} · {r.pro}</span>
+                    <Place text={r.place} />
+                    <Who name={r.pro} />
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5"><Chip t={r.chip} /><Priority p={r.priority} /></span>
                       <span className="flex items-center gap-2 text-[11px] text-text-2">
@@ -166,9 +224,17 @@ export function JobsTable({
               </ul>
               <div className="flex items-center justify-between text-[12px] text-text-2">
                 <span>Showing {cur * PAGE + 1}–{Math.min(shown.length, cur * PAGE + PAGE)} of {shown.length} jobs</span>
-                <span className="flex gap-2">
-                  <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} className="rounded-lg border border-border px-3 py-1 font-bold disabled:opacity-40">Back</button>
-                  <button type="button" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} className="rounded-lg border border-border px-3 py-1 font-bold disabled:opacity-40">Next</button>
+                <span className="flex items-center gap-1.5">
+                  <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} aria-label="Previous page" className="size-8 rounded-lg border border-border font-bold disabled:opacity-40">‹</button>
+                  {Array.from({ length: Math.min(pages, 5) }, (_, i) => {
+                    const n = pages <= 5 ? i : Math.max(0, Math.min(cur - 2, pages - 5)) + i;
+                    return (
+                      <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === cur ? "page" : undefined} className={`size-8 rounded-lg border text-[12px] font-extrabold ${n === cur ? "border-accent bg-accent text-bg" : "border-border"}`}>
+                        {n + 1}
+                      </button>
+                    );
+                  })}
+                  <button type="button" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} aria-label="Next page" className="size-8 rounded-lg border border-border font-bold disabled:opacity-40">›</button>
                 </span>
               </div>
             </>

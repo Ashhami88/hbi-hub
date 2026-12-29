@@ -24,6 +24,8 @@ export type JobRow = {
   id: string;
   ref: string;
   issue: string;
+  issueId: RepairIssue;
+  property: string;
   place: string;
   pro: string;
   priority: "Urgent" | "Standard" | "Premium";
@@ -77,6 +79,8 @@ export function buildRows(
         id: j.id,
         ref,
         issue,
+        issueId: j.issue,
+        property: j.property?.name ?? "",
         place,
         pro,
         priority: j.tier === "urgent" ? "Urgent" : j.tier === "premium" ? "Premium" : "Standard",

@@ -57,7 +57,7 @@ export function SideShell({
       <BottomTabs role={role} />
     </Suspense>
   );
-  const hubLook = role === "pro" || role === "owner";
+  const hubLook = role === "pro" || role === "owner" || role === "team";
   if (wideMenu || menu) {
     return (
       <div
@@ -107,7 +107,7 @@ export function SideShell({
         extra={header}
         hub={hubLook}
         showTheme={role !== "owner"}
-        skylineSrc={role === "owner" || role === "pro" ? "/images/owner-skyline.jpg" : undefined}
+        skylineSrc={role === "owner" || role === "pro" || role === "team" ? "/images/owner-skyline.jpg" : undefined}
       />
       {side.tabStyle === "top" &&
         (topTabs ?? (

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Activity, AlertTriangle, CheckCircle2, Clock, PlayCircle, Users, Wrench, Zap } from "lucide-react";
 import Link from "next/link";
 import { Loading } from "@/components/SideGuard";
 import { guardTeamTab } from "@/components/team/StaffOnly";
@@ -36,11 +37,11 @@ async function Jobs() {
   const now = new Date();
 
   const tiles = [
-    { label: "Total jobs", n: counts.all },
-    { label: "In progress", n: rows.filter((r) => r.chip === "In Progress" || r.chip === "Assigned").length },
-    { label: "Completed", n: counts.done },
-    { label: "Late", n: counts.late, hot: counts.late > 0 },
-    { label: "Needs review", n: counts.review },
+    { label: "Total jobs", n: counts.all, Icon: Wrench, cls: "border-signal/50 from-signal/15", icon: "text-signal" },
+    { label: "In progress", n: rows.filter((r) => r.chip === "In Progress" || r.chip === "Assigned").length, Icon: PlayCircle, cls: "border-signal/50 from-signal/15", icon: "text-signal" },
+    { label: "Completed", n: counts.done, Icon: CheckCircle2, cls: "border-good/50 from-good/15", icon: "text-good-text" },
+    { label: "Late", n: counts.late, Icon: Clock, cls: "border-red-400/50 from-red-400/15", icon: "text-red-300" },
+    { label: "Needs review", n: counts.review, Icon: AlertTriangle, cls: "border-accent/60 from-accent/15", icon: "text-accent" },
   ];
 
   const actionCards = (
@@ -66,11 +67,25 @@ async function Jobs() {
   return (
     <div className="flex flex-col gap-3.5 pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-x-5">
       <div className="flex min-w-0 flex-col gap-3.5">
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-          {tiles.map((t) => (
-            <div key={t.label} className={`flex flex-col gap-0.5 rounded-[14px] border bg-surface px-3 py-2.5 ${t.hot ? "border-accent/70" : "border-border"}`}>
-              <span className={`text-2xl font-extrabold ${t.hot ? "text-accent" : ""}`}>{t.n}</span>
-              <span className="text-xs text-text-2">{t.label}</span>
+        <div className="flex gap-3 pt-1">
+          <span className="w-1 shrink-0 rounded-full bg-accent" />
+          <div className="flex flex-col">
+            <h1 className="text-[22px] leading-tight font-extrabold lg:text-[28px]">
+              Property Operations <span className="text-accent">Command Center</span>
+            </h1>
+            <span className="text-[13px] text-text-2">Jobs, dispatch, and property work in real time.</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+          {tiles.map(({ label, n, Icon, cls, icon }) => (
+            <div key={label} className={`glow flex items-center gap-3 rounded-2xl border bg-gradient-to-br to-surface px-3 py-3 ${cls}`}>
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-black/40 ${icon}`}>
+                <Icon aria-hidden size={22} />
+              </span>
+              <span className="flex flex-col">
+                <span className="text-[11px] text-text-2">{label}</span>
+                <span className="text-[26px] leading-none font-extrabold">{n}</span>
+              </span>
             </div>
           ))}
         </div>
@@ -78,8 +93,8 @@ async function Jobs() {
       </div>
 
       <aside className="flex min-w-0 flex-col gap-3.5 lg:sticky lg:top-6">
-        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-          <span className="text-[15px] font-extrabold">Activity Feed</span>
+        <section className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-4">
+          <span className="flex items-center gap-2 text-[16px] font-extrabold"><Activity aria-hidden size={18} className="text-accent" /> Activity Feed</span>
           {activity.length === 0 ? (
             <span className="text-[13px] text-text-2">Nothing yet.</span>
           ) : (
@@ -94,8 +109,8 @@ async function Jobs() {
             ))
           )}
         </section>
-        <section className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface p-4">
-          <span className="text-[15px] font-extrabold">Pro Status</span>
+        <section className="flex flex-col gap-1.5 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-4">
+          <span className="flex items-center gap-2 text-[16px] font-extrabold"><Users aria-hidden size={18} className="text-accent" /> Pro Status</span>
           {pros.length === 0 ? (
             <span className="text-[13px] text-text-2">No pros on jobs yet.</span>
           ) : (
@@ -110,8 +125,8 @@ async function Jobs() {
             ))
           )}
         </section>
-        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-          <span className="text-[15px] font-extrabold">Quick Actions</span>
+        <section className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-4">
+          <span className="flex items-center gap-2 text-[16px] font-extrabold"><Zap aria-hidden size={18} className="text-accent" /> Quick Actions</span>
           <div className="grid grid-cols-2 gap-2">
             {quick.map((q) => (
               <Link key={q.href} href={q.href} className="rounded-xl border border-accent px-2 py-2.5 text-center text-[12px] font-extrabold text-accent">
