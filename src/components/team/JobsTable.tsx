@@ -68,8 +68,14 @@ function Chip({ t }: { t: JobStatusChip }) {
   return <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${chipCls[t]}`}>{t}</span>;
 }
 function Priority({ p }: { p: string }) {
+  if (p === "Urgent")
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-warn px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-bg uppercase shadow-[0_0_12px_-2px_var(--color-warn)]">
+        <span aria-hidden className="size-1.5 rounded-full bg-bg" /> Urgent
+      </span>
+    );
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${p === "Urgent" ? "border-warn/60 bg-warn/10 text-warn" : "border-border bg-white/5 text-text-2"}`}>
+    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${p === "Premium" ? "border-accent/60 bg-accent/10 text-accent" : "border-border bg-white/5 text-text-2"}`}>
       {p}
     </span>
   );
@@ -179,7 +185,7 @@ export function JobsTable({
                   </thead>
                   <tbody>
                     {slice.map((r) => (
-                      <tr key={r.id} className="border-t border-border">
+                      <tr key={r.id} className={`border-t border-border ${r.priority === "Urgent" && r.tab !== "done" && r.tab !== null ? "shadow-[inset_3px_0_0_var(--color-warn)]" : ""}`}>
                         <td className="px-2.5 py-3"><RefNo value={r.ref} /></td>
                         <td className="px-2.5 py-3"><div className="flex flex-col items-start gap-1"><IssueCell id={r.issueId} label={r.issue} /><Priority p={r.priority} /></div></td>
                         <td className="px-2.5 py-3"><Place text={r.place} /></td>
@@ -202,7 +208,7 @@ export function JobsTable({
               </div>
               <ul className="flex flex-col gap-2 lg:hidden">
                 {slice.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface p-3">
+                  <li key={r.id} className={`flex flex-col gap-1.5 rounded-2xl border bg-surface p-3 ${r.priority === "Urgent" && r.tab !== "done" && r.tab !== null ? "border-warn/70" : "border-border"}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2">
                         <RefNo value={r.ref} />
