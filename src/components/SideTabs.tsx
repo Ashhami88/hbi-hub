@@ -36,6 +36,7 @@ const icons: Record<string, LucideIcon> = {
   "owner:home": House,
   "owner:request": Wrench,
   "owner:properties": Building2,
+  "owner:tickets": Ticket,
   "owner:money": Coins,
   "owner:profile": User,
   "tenant:home": House,

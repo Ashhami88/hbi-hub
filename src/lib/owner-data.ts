@@ -264,3 +264,27 @@ export async function getOwnerNotifications(limit = 12): Promise<NotificationRow
   const { data } = await db.rpc("my_job_notifications", { p_limit: limit });
   return (data ?? []) as NotificationRow[];
 }
+
+/** Tenant problems HBI is still looking at, on this owner's units. Runs as the owner, so the database limits it to their own. */
+export async function getOwnerTenantReports(): Promise<import("@/lib/owner-tickets").OwnerReport[]> {
+  const db = await createClient();
+  const { data } = await db
+    .from("tenant_reports")
+    .select("id, ticket_no, issue, created_at, unit:units(label, property:properties(name))")
+    .eq("status", "with_hbi")
+    .order("created_at", { ascending: false });
+  type Row = {
+    id: string;
+    ticket_no: number;
+    issue: string;
+    created_at: string;
+    unit: { label: string; property: { name: string } | null } | null;
+  };
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    id: r.id,
+    ticket_no: r.ticket_no,
+    issue: r.issue,
+    created_at: r.created_at,
+    place: [r.unit?.property?.name, r.unit?.label].filter(Boolean).join(" · "),
+  }));
+}

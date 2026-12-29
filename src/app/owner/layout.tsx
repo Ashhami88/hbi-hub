@@ -4,11 +4,19 @@ import { SideShell } from "@/components/SideShell";
 import { getCurrentUser } from "@/lib/auth";
 import { getSide } from "@/config/sides";
 
+/** Computer menu: the five phone tabs, plus Tickets (computers only, so the phone bar stays at five). */
+const ownerTabs = getSide("owner")!.tabs;
+const ownerWideMenu = [
+  ...ownerTabs.filter((t) => t.id !== "money" && t.id !== "profile"),
+  { id: "tickets", label: "Tickets", href: "/owner/tickets" },
+  ...ownerTabs.filter((t) => t.id === "money" || t.id === "profile"),
+];
+
 export default function Layout({ children }: LayoutProps<"/owner">) {
   return (
     <SideShell
       role="owner"
-      wideMenu={getSide("owner")!.tabs}
+      wideMenu={ownerWideMenu}
       wideFill
       headerExtra={
         <Suspense fallback={null}>
