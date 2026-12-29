@@ -1,4 +1,10 @@
 import { Suspense } from "react";
+import { LogOut } from "lucide-react";
+import { signOut } from "@/app/auth-actions";
+import { SideMenu, SideMenuView } from "@/components/SideTabs";
+import { createClient } from "@/lib/supabase/server";
+import { getOwnerJobs, getOwnerTenantReports } from "@/lib/owner-data";
+import { buildOwnerTickets, ownerTicketCounts } from "@/lib/owner-tickets";
 import Link from "next/link";
 import { SideShell } from "@/components/SideShell";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,7 +22,11 @@ export default function Layout({ children }: LayoutProps<"/owner">) {
   return (
     <SideShell
       role="owner"
-      wideMenu={ownerWideMenu}
+      menu={
+        <Suspense fallback={<SideMenuView role="owner" tabs={ownerWideMenu} footer={<SignOutRow />} />}>
+          <OwnerMenu />
+        </Suspense>
+      }
       wideFill
       headerExtra={
         <Suspense fallback={null}>
@@ -43,5 +53,35 @@ async function ProfileCircle() {
     >
       {letters}
     </Link>
+  );
+}
+
+/** The computer menu, with the number of open tickets on Tickets. A failed count shows no number. */
+async function OwnerMenu() {
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("owner")) return <SideMenuView role="owner" tabs={ownerWideMenu} footer={<SignOutRow />} />;
+  let open = 0;
+  try {
+    await createClient();
+    const [jobs, reports] = await Promise.all([getOwnerJobs(), getOwnerTenantReports()]);
+    open = ownerTicketCounts(buildOwnerTickets(jobs, reports)).open;
+  } catch {
+    open = 0;
+  }
+  return <SideMenu role="owner" tabs={ownerWideMenu} badges={open > 0 ? { tickets: open } : {}} footer={<SignOutRow />} />;
+}
+
+/** Sign out, at the bottom of the computer menu. */
+function SignOutRow() {
+  return (
+    <form action={signOut}>
+      <button
+        type="submit"
+        className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-text-2 hover:text-text"
+      >
+        <LogOut aria-hidden size={19} strokeWidth={2} />
+        Sign out
+      </button>
+    </form>
   );
 }

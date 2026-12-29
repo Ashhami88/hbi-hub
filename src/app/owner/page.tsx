@@ -17,6 +17,8 @@ import {
   StatStrip,
 } from "@/components/owner/HomeTop";
 import { cardClass } from "@/components/owner/styles";
+import { DesktopTiles, MyTicketsPanel } from "@/components/owner/OwnerDesktop";
+import { buildOwnerTickets, ownerTicketCounts } from "@/lib/owner-tickets";
 import { recentlyPaid, toRate } from "@/config/repairs";
 import { RateProCard } from "@/components/owner/RateProCard";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +30,7 @@ import {
   getOwnerJobs,
   getOwnerResidents,
   getOwnerProperties,
+  getOwnerTenantReports,
   type OwnerJob,
 } from "@/lib/owner-data";
 
@@ -45,11 +48,14 @@ const place = (j: OwnerJob) =>
 async function OwnerHome() {
   const { user, blocked } = await guardSide("owner");
   if (!user) return blocked;
-  const [jobs, properties, residents] = await Promise.all([
+  const [jobs, properties, residents, tenantReports] = await Promise.all([
     getOwnerJobs(),
     getOwnerProperties(),
     getOwnerResidents(),
+    getOwnerTenantReports(),
   ]);
+  const tickets = buildOwnerTickets(jobs, tenantReports);
+  const ticketCounts = ownerTicketCounts(tickets);
   const stats = properties.map((p) => propertyStats(p.units.map((u) => u.id), residents));
   const totalRent = stats.reduce((n, x) => n + x.rentCents, 0);
   const rentKnown = stats.some((x) => x.occupied > 0);
@@ -126,7 +132,9 @@ async function OwnerHome() {
   );
 
   return (
-    <div className="flex flex-col gap-3.5 pt-1">
+    <div className="flex flex-col gap-3.5 pt-1 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-5">
+      {/* Left column. On phones this is the whole page, in the same order as before. */}
+      <div className="flex min-w-0 flex-col gap-3.5">
       <div className="flex flex-col gap-1">
         <span aria-hidden className="mb-1 h-[3px] w-10 rounded-full bg-accent" />
         <h2 className="text-[26px] leading-tight font-extrabold">
@@ -137,12 +145,22 @@ async function OwnerHome() {
         </span>
       </div>
       <RequestButton />
-      <PulseRing jobs={jobs} />
-      <StatStrip
-        properties={properties.length}
-        units={unitCount}
-        rent={rentKnown ? formatCents(totalRent) : "—"}
+      <div className="lg:hidden">
+        <PulseRing jobs={jobs} />
+      </div>
+      <div className="lg:hidden">
+        <StatStrip
+          properties={properties.length}
+          units={unitCount}
+          rent={rentKnown ? formatCents(totalRent) : "—"}
+          events={rentKnown ? String(endingSoon) : "—"}
+        />
+      </div>
+      <DesktopTiles
+        openTickets={ticketCounts.open}
+        inProgress={jobs.filter((j) => j.status === "accepted" || j.status === "checked_in").length}
         events={rentKnown ? String(endingSoon) : "—"}
+        needsApproval={pending.length}
       />
       <PropertyCarousel
         properties={properties.map((p, i) => ({
@@ -359,6 +377,12 @@ async function OwnerHome() {
 
       <HbiBanner />
       <div className="h-6" aria-hidden="true" />
+      </div>
+      {/* Right column, computers only. */}
+      <aside className="sticky top-6 hidden min-w-0 flex-col gap-3.5 lg:flex">
+        <MyTicketsPanel tickets={tickets} />
+        <PulseRing jobs={jobs} />
+      </aside>
     </div>
   );
 }

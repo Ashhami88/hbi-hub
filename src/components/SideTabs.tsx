@@ -205,11 +205,14 @@ export function SideMenu({
   tabs: all,
   only,
   badges,
+  footer,
 }: {
   role: AppRole;
   tabs: Tab[];
   only?: string[];
   badges?: TabBadges;
+  /** Shown under the last menu item (the Owner menu puts Sign out here). */
+  footer?: React.ReactNode;
 }) {
   const tabs = only ? all.filter((t) => only.includes(t.id)) : all;
   const pathname = usePathname();
@@ -222,6 +225,7 @@ export function SideMenu({
       tabs={tabs}
       activeId={activeId}
       badges={badges}
+      footer={footer}
     />
   );
 }
@@ -231,11 +235,13 @@ export function SideMenuView({
   tabs,
   activeId,
   badges,
+  footer,
 }: {
   role: AppRole;
   tabs: Tab[];
   activeId?: string;
   badges?: TabBadges;
+  footer?: React.ReactNode;
 }) {
   return (
     <nav
@@ -265,6 +271,7 @@ export function SideMenuView({
           </Link>
         );
       })}
+      {footer && <div className="mt-3 border-t border-border pt-3">{footer}</div>}
     </nav>
   );
 }
