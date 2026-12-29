@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
+import { AskHbi } from "@/components/owner/AskHbi";
 import { signOut } from "@/app/auth-actions";
 import { SideMenu, SideMenuView } from "@/components/SideTabs";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,9 @@ export default function Layout({ children }: LayoutProps<"/owner">) {
       }
     >
       {children}
+      <Suspense fallback={null}>
+        <AskHbiForOwners />
+      </Suspense>
     </SideShell>
   );
 }
@@ -84,4 +88,11 @@ function SignOutRow() {
       </button>
     </form>
   );
+}
+
+/** The Ask HBI button, only for signed-in owners. */
+async function AskHbiForOwners() {
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("owner")) return null;
+  return <AskHbi />;
 }
