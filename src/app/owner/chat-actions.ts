@@ -15,16 +15,21 @@ import {
   MAX_QUESTION_LENGTH,
   SYSTEM_PROMPT,
   TOOLS,
+  buildProposal,
   runTool,
   type ChatData,
+  type Proposal,
 } from "@/lib/owner-chat";
+import { revalidatePath } from "next/cache";
 
 export type ChatLine = { role: "user" | "assistant"; content: string };
-export type ChatResult = { ok: true; reply: string } | { ok: false; error: string };
+export type ChatResult =
+  | { ok: true; reply: string; proposal?: Proposal }
+  | { ok: false; error: string };
 
 type ApiBlock =
   | { type: "text"; text: string }
-  | { type: "tool_use"; id: string; name: string };
+  | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> };
 type ApiMessage = { role: "user" | "assistant"; content: string | unknown[] };
 
 /** The owner's saved chat, oldest first, for the panel. Runs as the owner, so only their own come back. */
@@ -81,6 +86,7 @@ export async function askHbi(question: string): Promise<ChatResult> {
   ];
 
   let reply = "";
+  let proposal: Proposal | undefined;
   try {
     for (let turn = 0; turn < 4; turn++) {
       const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -101,7 +107,19 @@ export async function askHbi(question: string): Promise<ChatResult> {
         messages.push({ role: "assistant", content: body.content });
         messages.push({
           role: "user",
-          content: calls.map((c) => ({ type: "tool_result", tool_use_id: c.id, content: runTool(c.name, data) })),
+          content: calls.map((c) => {
+            if (c.name.startsWith("propose_")) {
+              const out = buildProposal(c.name, c.input ?? {}, data);
+              if (!out.ok) return { type: "tool_result", tool_use_id: c.id, content: out.error, is_error: true };
+              proposal = out.proposal;
+              return {
+                type: "tool_result",
+                tool_use_id: c.id,
+                content: "Shown to the owner with a Confirm button. It is NOT done yet. Tell them to tap Confirm.",
+              };
+            }
+            return { type: "tool_result", tool_use_id: c.id, content: runTool(c.name, data) };
+          }),
         });
         continue;
       }
@@ -118,5 +136,48 @@ export async function askHbi(question: string): Promise<ChatResult> {
   if (!reply) return { ok: false, error: "I couldn't put an answer together. Try asking another way." };
 
   await db.from("owner_chat_messages").insert({ owner_id: user.id, role: "assistant", content: reply.slice(0, 8000) });
-  return { ok: true, reply };
+  return { ok: true, reply, proposal };
+}
+
+const plain = (m: string) => m.replace(/^.*?: /, "").replace(/\.$/, "") || "Something went wrong. Please try again.";
+
+/** The owner tapped Confirm. Runs the same database action the normal screens use, as the owner, so the database still checks everything. */
+export async function confirmProposal(p: Proposal): Promise<{ ok: boolean; message: string; href?: string }> {
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("owner")) return { ok: false, message: "Sign in as an owner first." };
+  const db = await createClient();
+  let message = "";
+  let href: string | undefined;
+
+  if (p.kind === "repair") {
+    if (!p.propertyId || !["urgent", "standard"].includes(p.tier)) return { ok: false, message: "That request isn't valid." };
+    const { data: same } = await db.rpc("open_duplicate_job", { p_property: p.propertyId, p_unit: p.unitId, p_issue: p.issue });
+    const open = (same as { job_id: string; job_no: number }[] | null)?.[0];
+    if (open) {
+      return { ok: false, message: `There is already an open request for this problem (J-${open.job_no}). Open it from Requests, or use Request a Repair if it's a new one.`, href: `/owner/request/${open.job_id}` };
+    }
+    const { data, error } = await db.rpc("request_repair", {
+      p_property: p.propertyId,
+      p_unit: p.unitId,
+      p_issue: p.issue,
+      p_tier: p.tier,
+      p_route: "open_call",
+      p_named_price_cents: null,
+      p_owner_note: p.note.slice(0, 500),
+      p_pro: null,
+    });
+    if (error) return { ok: false, message: plain(error.message) };
+    const id = (data as { id: string }).id;
+    message = "Done. Your repair request is started. Open it to approve the cost before any work starts.";
+    href = `/owner/request/${id}`;
+  } else {
+    const body = p.body.trim().slice(0, 2000);
+    if (!body) return { ok: false, message: "The question is empty." };
+    const { error } = await db.rpc("ask_clarification", { p_job: p.jobId, p_body: body });
+    if (error) return { ok: false, message: plain(error.message) };
+    message = "Sent. You'll get a notice when they answer.";
+  }
+  revalidatePath("/owner", "layout");
+  await db.from("owner_chat_messages").insert({ owner_id: user.id, role: "assistant", content: `✓ ${message}` });
+  return { ok: true, message, href };
 }

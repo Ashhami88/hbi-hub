@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
-import { askHbi, loadChat, type ChatLine } from "@/app/owner/chat-actions";
+import Link from "next/link";
+import { askHbi, confirmProposal, loadChat, type ChatLine } from "@/app/owner/chat-actions";
+import type { Proposal } from "@/lib/owner-chat";
 
 const starters = ["What needs my OK?", "How are my repairs going?", "Which leases end soon?"];
 
@@ -14,6 +16,8 @@ export function AskHbi() {
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [pending, start] = useTransition();
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [outcome, setOutcome] = useState<{ ok: boolean; message: string; href?: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,12 +42,27 @@ export function AskHbi() {
     const question = q.trim();
     if (!question || pending) return;
     setError(null);
+    setProposal(null);
+    setOutcome(null);
     setText("");
     setLines((l) => [...l, { role: "user", content: question }]);
     start(async () => {
       const r = await askHbi(question);
-      if (r.ok) setLines((l) => [...l, { role: "assistant", content: r.reply }]);
-      else setError(r.error);
+      if (r.ok) {
+        setLines((l) => [...l, { role: "assistant", content: r.reply }]);
+        setProposal(r.proposal ?? null);
+      } else setError(r.error);
+    });
+  }
+
+  function confirm() {
+    if (!proposal || pending) return;
+    const p = proposal;
+    start(async () => {
+      const r = await confirmProposal(p);
+      setOutcome(r);
+      setProposal(null);
+      if (r.ok) setLines((l) => [...l, { role: "assistant", content: `✓ ${r.message}` }]);
     });
   }
 
@@ -68,7 +87,7 @@ export function AskHbi() {
           <header className="flex items-center justify-between border-b border-border px-4 py-3">
             <span className="flex flex-col">
               <span className="text-[15px] font-extrabold">Ask HBI</span>
-              <span className="text-[11px] text-text-2">Answers from your own properties. It can&apos;t change anything yet.</span>
+              <span className="text-[11px] text-text-2">Answers from your own properties. You confirm before anything is sent.</span>
             </span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="flex size-9 items-center justify-center rounded-full border border-border">
               <X aria-hidden size={18} />
@@ -96,6 +115,30 @@ export function AskHbi() {
               </div>
             ))}
             {pending && <div className="self-start rounded-2xl border border-border px-3 py-2 text-[13px] text-text-2">Looking it up…</div>}
+            {proposal && (
+              <div className="flex flex-col gap-2 self-stretch rounded-2xl border border-accent/70 bg-bg/40 p-3">
+                <span className="text-[11px] font-extrabold tracking-[0.15em] text-accent">PLEASE CONFIRM</span>
+                <span className="text-[14px] leading-snug">{proposal.summary}</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={confirm} disabled={pending} className="h-10 rounded-xl bg-accent text-[14px] font-extrabold text-bg disabled:opacity-40">
+                    Confirm
+                  </button>
+                  <button type="button" onClick={() => setProposal(null)} disabled={pending} className="h-10 rounded-xl border border-border text-[14px] font-bold">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            {outcome && (
+              <div role="status" className={`self-start rounded-2xl border px-3 py-2 text-[13px] ${outcome.ok ? "border-good/50 text-good-text" : "border-warn/60 text-warn"}`}>
+                {!outcome.ok && outcome.message}
+                {outcome.href && (
+                  <Link href={outcome.href} onClick={() => setOpen(false)} className="ml-1 font-extrabold underline">
+                    Open it
+                  </Link>
+                )}
+              </div>
+            )}
             {error && <div role="alert" className="self-start rounded-2xl border border-warn/60 px-3 py-2 text-[13px] text-warn">{error}</div>}
             <div ref={end} />
           </div>

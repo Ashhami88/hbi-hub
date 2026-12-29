@@ -31,3 +31,32 @@ describe("owner chat tools", () => {
     expect(runTool("delete_everything", data)).toContain("unknown tool");
   });
 });
+
+import { buildProposal } from "./owner-chat";
+
+describe("owner chat proposals", () => {
+  it("builds a repair proposal from the owner's own property, never choosing a price", () => {
+    const out = buildProposal("propose_repair", { property: "sample duplex (test)", unit: "unit 2", issue: "leak", tier: "urgent", note: "Under the sink" }, data);
+    expect(out.ok).toBe(true);
+    if (out.ok && out.proposal.kind === "repair") {
+      expect(out.proposal).toMatchObject({ propertyId: "p1", unitId: "u2", issue: "leak", tier: "urgent" });
+      expect(out.proposal.summary).toContain("HBI sets the price");
+    }
+  });
+
+  it("asks which unit when a property has several", () => {
+    const out = buildProposal("propose_repair", { property: "Sample Duplex (TEST)", issue: "leak", tier: "standard" }, data);
+    expect(out).toMatchObject({ ok: false });
+  });
+
+  it("rejects a property that is not theirs, a bad issue, and premium", () => {
+    expect(buildProposal("propose_repair", { property: "Someone Else", issue: "leak", tier: "urgent" }, data).ok).toBe(false);
+    expect(buildProposal("propose_repair", { property: "Sample Duplex (TEST)", unit: "Unit 1", issue: "roof", tier: "urgent" }, data).ok).toBe(false);
+    expect(buildProposal("propose_repair", { property: "Sample Duplex (TEST)", unit: "Unit 1", issue: "leak", tier: "premium" }, data).ok).toBe(false);
+  });
+
+  it("builds a question proposal only for their own request numbers", () => {
+    expect(buildProposal("propose_job_question", { job_number: "j-1001", question: "Was the filter replaced?" }, data).ok).toBe(true);
+    expect(buildProposal("propose_job_question", { job_number: "J-9999", question: "Hi" }, data).ok).toBe(false);
+  });
+});
