@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AskHbiPro } from "@/components/pro/AskHbiPro";
 import { SideShell } from "@/components/SideShell";
 import { SideMenu, SideMenuView } from "@/components/SideTabs";
 import { getSide } from "@/config/sides";
@@ -26,6 +27,9 @@ export default function Layout({ children }: LayoutProps<"/pro">) {
       }
     >
       {children}
+      <Suspense fallback={null}>
+        <AskHbiForPros />
+      </Suspense>
     </SideShell>
   );
 }
@@ -42,4 +46,11 @@ async function ProMenu() {
     open = 0;
   }
   return <SideMenu role="pro" tabs={proWideMenu} badges={open > 0 ? { tickets: open } : {}} />;
+}
+
+/** The Ask HBI button, only for signed-in pros. */
+async function AskHbiForPros() {
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("pro")) return null;
+  return <AskHbiPro />;
 }
