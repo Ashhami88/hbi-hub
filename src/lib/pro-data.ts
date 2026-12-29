@@ -25,6 +25,7 @@ export type ProJobSummary = {
   title: string;
   status: JobStatus;
   pro_amount_cents: number;
+  accepted_at?: string | null;
   closed_at: string | null;
 };
 
@@ -74,7 +75,7 @@ export async function getMyJobs(proId: string): Promise<ProJobSummary[]> {
   const db = await createClient();
   const { data, error } = await db
     .from("jobs")
-    .select("id, job_no, title, status, pro_amount_cents, closed_at")
+    .select("id, job_no, title, status, pro_amount_cents, accepted_at, closed_at")
     .eq("pro_id", proId)
     .order("accepted_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -238,4 +239,14 @@ export async function getMyIdentity(fallbackName: string): Promise<ProIdentity> 
     verified: checks.every(Boolean),
     partly_verified: checks.some(Boolean) && !checks.every(Boolean),
   };
+}
+
+/** Problems owners reported on this pro's work. Runs as the pro, so the database limits it to their own jobs. */
+export async function getMyProblems(): Promise<import("@/lib/pro-tickets").ProProblem[]> {
+  const db = await createClient();
+  const { data } = await db
+    .from("problem_reports")
+    .select("id, job_id, reason, created_at, case_status")
+    .order("created_at", { ascending: false });
+  return (data ?? []) as import("@/lib/pro-tickets").ProProblem[];
 }

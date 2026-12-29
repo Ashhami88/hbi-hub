@@ -6,6 +6,7 @@ import { IdentityCard } from "@/components/pro/IdentityCard";
 import { getMyAvatarUrl } from "@/lib/pro-avatar";
 import { OffersActiveSwitch } from "@/components/pro/OffersActiveSwitch";
 import { OfferCard } from "@/components/pro/OfferCard";
+import { EarningsCard, MyJobsPanel } from "@/components/pro/ProDesktop";
 
 import { formatCents } from "@/lib/money";
 import { getMyJobs, getEarningsBreakdown, getMyIdentity, getMyServiceArea, getOpenOffers } from "@/lib/pro-data";
@@ -50,7 +51,9 @@ async function Offers() {
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="flex flex-col gap-3.5 pt-2">
+    <div className="flex flex-col gap-3.5 pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-5">
+      {/* Left column. On phones this is the whole page, in the same order as before. */}
+      <div className="flex min-w-0 flex-col gap-3.5">
       <section className="flex flex-col gap-0.5 pt-1">
         <h1 className="text-2xl font-extrabold">
           {greeting}
@@ -65,7 +68,7 @@ async function Offers() {
 
       <IdentityCard identity={identity} avatarUrl={avatarUrl} />
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <Tile label="Available jobs" value={String(offers.length)} href="/pro/board" />
         <Tile label="Active jobs" value={String(active.length)} sub="In progress" href="/pro/active" />
         <Tile
@@ -99,9 +102,15 @@ async function Offers() {
         </div>
       )}
 
-      <div className="mt-4">
+      <div className="mt-4 lg:hidden">
         <SignOutButton />
       </div>
+      </div>
+      {/* Right column, computers only. */}
+      <aside className="sticky top-6 hidden min-w-0 flex-col gap-3.5 lg:flex">
+        <MyJobsPanel jobs={jobs} />
+        <EarningsCard paidWeek={earn.paid_week_cents} paid={earn.paid_cents} pending={earn.pending_cents} />
+      </aside>
     </div>
   );
 }
