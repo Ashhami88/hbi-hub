@@ -31,6 +31,7 @@ import { getSide, type AppRole, type Tab } from "@/config/sides";
 const icons: Record<string, LucideIcon> = {
   "pro:offers": Tag,
   "pro:board": LayoutGrid,
+  "pro:money": Coins,
   "pro:profile": User,
   "owner:home": House,
   "owner:request": Wrench,
