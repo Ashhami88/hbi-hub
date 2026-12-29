@@ -2,11 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { SideShell } from "@/components/SideShell";
 import { getCurrentUser } from "@/lib/auth";
+import { getSide } from "@/config/sides";
 
 export default function Layout({ children }: LayoutProps<"/owner">) {
   return (
     <SideShell
       role="owner"
+      wideMenu={getSide("owner")!.tabs}
+      wideFill
       headerExtra={
         <Suspense fallback={null}>
           <ProfileCircle />

@@ -20,6 +20,7 @@ export function SideShell({
   role,
   headerExtra,
   wideMenu,
+  wideFill = false,
   topTabs,
   menu,
   children,
@@ -32,6 +33,8 @@ export function SideShell({
    * a wider page; phones look exactly as before, with the bottom tabs.
    */
   wideMenu?: Tab[];
+  /** Let the page use all the room next to the left menu (Owner and Pro), not the narrow reading column. */
+  wideFill?: boolean;
   /** Replaces the top pill row (the Control center shows only the tabs a team role may open). */
   topTabs?: React.ReactNode;
   /** Replaces the left menu built from wideMenu (the Control center's menu depends on the team role). */
@@ -54,11 +57,24 @@ export function SideShell({
       <BottomTabs role={role} />
     </Suspense>
   );
+  const hubLook = role === "pro" || role === "owner";
   if (wideMenu || menu) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col lg:max-w-[1120px] lg:px-6">
-        <div className="lg:border-b lg:border-border">
-          <AppHeader title={side.title} extra={header} />
+      <div
+        className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col lg:max-w-[1120px] lg:px-6 ${hubLook ? "hub" : ""}`}
+      >
+        <div className={hubLook ? "" : "lg:border-b lg:border-border"}>
+          {hubLook ? (
+            <AppHeader
+              title={role === "owner" ? "Owner Portal" : side.title}
+              extra={header}
+              hub
+              showTheme={role !== "owner"}
+              skylineSrc="/images/owner-skyline.jpg"
+            />
+          ) : (
+            <AppHeader title={side.title} extra={header} />
+          )}
         </div>
         {/* Phones keep the top pills; computers use the left menu instead. */}
         {side.tabStyle === "top" && topTabs && (
@@ -71,16 +87,17 @@ export function SideShell({
             </Suspense>
           )}
           <main
-            className={`flex min-w-0 flex-1 flex-col px-5 pb-6 lg:px-0 ${menu ? "" : "lg:max-w-[760px]"}`}
+            className={`flex min-w-0 flex-1 flex-col px-5 ${hubLook ? "pb-[calc(2.5rem+env(safe-area-inset-bottom))] lg:pb-6" : "pb-6"} lg:px-0 ${menu || wideFill ? "" : "lg:max-w-[760px]"}`}
           >
             {children}
           </main>
         </div>
-        {bottom && <div className="sticky bottom-0 lg:hidden">{bottom}</div>}
+        {bottom && (
+          <div className={`lg:hidden ${hubLook ? "" : "sticky bottom-0"}`}>{bottom}</div>
+        )}
       </div>
     );
   }
-  const hubLook = role === "pro" || role === "owner";
   return (
     <div
       className={`mx-auto flex min-h-dvh w-full max-w-[390px] flex-col ${hubLook ? "hub" : ""}`}
