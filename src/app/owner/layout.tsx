@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
 import { AskHbi } from "@/components/owner/AskHbi";
-import { signOut } from "@/app/auth-actions";
 import { SideMenu, SideMenuView } from "@/components/SideTabs";
 import { createClient } from "@/lib/supabase/server";
 import { getOwnerJobs, getOwnerTenantReports } from "@/lib/owner-data";
@@ -24,7 +22,7 @@ export default function Layout({ children }: LayoutProps<"/owner">) {
     <SideShell
       role="owner"
       menu={
-        <Suspense fallback={<SideMenuView role="owner" tabs={ownerWideMenu} footer={<SignOutRow />} />}>
+        <Suspense fallback={<SideMenuView role="owner" tabs={ownerWideMenu} />}>
           <OwnerMenu />
         </Suspense>
       }
@@ -63,7 +61,7 @@ async function ProfileCircle() {
 /** The computer menu, with the number of open tickets on Tickets. A failed count shows no number. */
 async function OwnerMenu() {
   const user = await getCurrentUser();
-  if (!user?.roles.includes("owner")) return <SideMenuView role="owner" tabs={ownerWideMenu} footer={<SignOutRow />} />;
+  if (!user?.roles.includes("owner")) return <SideMenuView role="owner" tabs={ownerWideMenu} />;
   let open = 0;
   try {
     await createClient();
@@ -72,22 +70,7 @@ async function OwnerMenu() {
   } catch {
     open = 0;
   }
-  return <SideMenu role="owner" tabs={ownerWideMenu} badges={open > 0 ? { tickets: open } : {}} footer={<SignOutRow />} />;
-}
-
-/** Sign out, at the bottom of the computer menu. */
-function SignOutRow() {
-  return (
-    <form action={signOut}>
-      <button
-        type="submit"
-        className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-text-2 hover:text-text"
-      >
-        <LogOut aria-hidden size={19} strokeWidth={2} />
-        Sign out
-      </button>
-    </form>
-  );
+  return <SideMenu role="owner" tabs={ownerWideMenu} badges={open > 0 ? { tickets: open } : {}} />;
 }
 
 /** The Ask HBI button, only for signed-in owners. */

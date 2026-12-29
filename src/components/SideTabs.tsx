@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Building2,
+  LogOut,
   Coins,
   Bell,
   Briefcase,
@@ -26,6 +27,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { signOut } from "@/app/auth-actions";
 import { getSide, type AppRole, type Tab } from "@/config/sides";
 
 const icons: Record<string, LucideIcon> = {
@@ -271,7 +273,18 @@ export function SideMenuView({
           </Link>
         );
       })}
-      {footer && <div className="mt-3 border-t border-border pt-3">{footer}</div>}
+      <div className="mt-3 border-t border-border pt-3">
+        {footer}
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-text-2 hover:text-text"
+          >
+            <LogOut aria-hidden size={19} strokeWidth={2} />
+            Sign out
+          </button>
+        </form>
+      </div>
     </nav>
   );
 }

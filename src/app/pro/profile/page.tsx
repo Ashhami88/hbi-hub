@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { BadgeCheck, BriefcaseBusiness, MapPin, Star } from "lucide-react";
-import { Loading, guardSide } from "@/components/SideGuard";
+import { Loading, SignOutButton, guardSide } from "@/components/SideGuard";
 import { ProProfileForm, type ProProfileFormValues } from "@/components/pro/ProProfileForm";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarUpload } from "@/components/pro/AvatarUpload";
@@ -108,6 +108,7 @@ async function Profile() {
           <MapPin aria-hidden="true" size={14} /> Owners see your general service area, not a home address.
         </p>
       )}
+      <SignOutButton />
     </div>
   );
 }
