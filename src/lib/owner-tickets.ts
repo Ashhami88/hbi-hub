@@ -27,6 +27,8 @@ export type OwnerTicket = {
   /** Where tapping it goes. Tenant reports have no page for owners yet. */
   href: string | null;
   at: string;
+  /** The payment split, only for repair requests that already have a price. */
+  cost?: { proCents: number; feePercent: number; feeCents: number; totalCents: number };
 };
 
 const laneStatus: Record<Lane, OwnerTicketStatus> = {
@@ -48,6 +50,10 @@ export function buildOwnerTickets(jobs: OwnerJob[], reports: OwnerReport[]): Own
     status: laneStatus[attention(j).lane],
     href: `/owner/request/${j.id}`,
     at: j.requested_at,
+    cost:
+      j.total_cents > 0
+        ? { proCents: j.pro_amount_cents, feePercent: Number(j.fee_percent), feeCents: j.fee_cents, totalCents: j.total_cents }
+        : undefined,
   }));
   const fromReports: OwnerTicket[] = reports.map((r) => ({
     key: `report-${r.id}`,

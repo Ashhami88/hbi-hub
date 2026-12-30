@@ -53,3 +53,13 @@ describe("owner tickets", () => {
     expect(ownerTicketCounts(list)).toEqual({ open: 2, needsYou: 1, inProgress: 0, done: 1 });
   });
 });
+
+describe("ticket payment split", () => {
+  it("shows pro price, fee and total only once a price exists", () => {
+    const base = { id: "j", job_no: 1, title: "Leak", issue: "leak", tier: "urgent", route: "open_call", status: "open", owner_note: "", pro_amount_cents: 13000, fee_percent: 10, fee_cents: 1300, total_cents: 14300, auto_approved: false, requested_at: "2026-12-29T00:00:00Z" } as never;
+    const [priced] = buildOwnerTickets([base], []);
+    expect(priced.cost).toEqual({ proCents: 13000, feePercent: 10, feeCents: 1300, totalCents: 14300 });
+    const [unpriced] = buildOwnerTickets([{ ...(base as object), total_cents: 0 } as never], []);
+    expect(unpriced.cost).toBeUndefined();
+  });
+});
