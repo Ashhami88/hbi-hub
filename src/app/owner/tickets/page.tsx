@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { formatCents } from "@/lib/money";
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { Loading, guardSide } from "@/components/SideGuard";
@@ -99,12 +98,6 @@ function Row({ t, ago: when }: { t: OwnerTicket; ago: string }) {
           {t.place ? " · " : ""}
           {when}
         </span>
-        {t.cost && (
-          <span className="truncate text-[12px] text-text-2">
-            Pro {formatCents(t.cost.proCents)} + HBI fee {formatCents(t.cost.feeCents)} ({t.cost.feePercent}%){" "}
-            <span className="font-extrabold text-accent">= {formatCents(t.cost.totalCents)}</span>
-          </span>
-        )}
       </span>
       <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${chip[t.status]}`}>{t.status}</span>
       {t.href && <ChevronRight aria-hidden size={18} className="shrink-0 text-text-2" />}
