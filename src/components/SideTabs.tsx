@@ -17,6 +17,7 @@ import {
   IdCard,
   KeyRound,
   Megaphone,
+  TrendingUp,
   Users,
   Wallet,
   LayoutGrid,
@@ -62,6 +63,7 @@ const icons: Record<string, LucideIcon> = {
   "team:residents": Users,
   "team:money": Wallet,
   "team:team": IdCard,
+  "team:marketing": TrendingUp,
 };
 
 /** How many things wait on each tab, by tab id. Zero or missing shows no number. */

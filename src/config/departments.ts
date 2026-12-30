@@ -1,5 +1,5 @@
 /**
- * The six HBI Team departments and which Control center screens belong to
+ * The seven HBI Team departments and which Control center screens belong to
  * each (department map, Step 1). This is only a list: it changes nothing on
  * screen by itself. The database table `departments` uses the same ids.
  *
@@ -13,7 +13,8 @@ export type DepartmentId =
   | "finance"
   | "people_support"
   | "administration"
-  | "reporting";
+  | "reporting"
+  | "marketing";
 
 export type Department = {
   id: DepartmentId;
@@ -33,6 +34,7 @@ export const departments: Department[] = [
   { id: "people_support", label: "People & Support", tabs: ["applications", "live"] },
   { id: "administration", label: "Administration", tabs: ["team"] },
   { id: "reporting", label: "Reporting & Intelligence", tabs: [] },
+  { id: "marketing", label: "Marketing", tabs: ["marketing"] },
 ];
 
 /**
@@ -45,6 +47,7 @@ export const connectedDepartments: DepartmentId[] = [
   "resident_services",
   "finance",
   "people_support",
+  "marketing",
 ];
 
 /** Today and Tickets open for everyone on the team. Tickets lists only the tickets of the departments a person is in. */

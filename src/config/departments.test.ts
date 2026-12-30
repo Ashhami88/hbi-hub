@@ -3,7 +3,7 @@ import { departments, departmentForTab, tabsFor } from "@/config/departments";
 import { teamTabsByRole } from "@/config/sides";
 
 describe("department list", () => {
-  it("has the six departments", () => {
+  it("has the seven departments", () => {
     expect(departments.map((d) => d.id)).toEqual([
       "property_operations",
       "resident_services",
@@ -11,6 +11,7 @@ describe("department list", () => {
       "people_support",
       "administration",
       "reporting",
+      "marketing",
     ]);
   });
 
