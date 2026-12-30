@@ -14,6 +14,7 @@ export type TableJob = {
   status: JobStatus;
   paid_at: string | null;
   total_cents: number;
+  requested_at: string;
   updated_at: string;
   property: { name: string } | null;
   unit: { label: string } | null;
@@ -32,6 +33,7 @@ export type JobRow = {
   chip: JobStatusChip;
   tab: JobTab | null;
   amount: string;
+  submittedAt: string;
   updatedAt: string;
   needsAction: boolean;
   search: string;
@@ -87,6 +89,7 @@ export function buildRows(
         chip,
         tab,
         amount: formatCents(j.total_cents),
+        submittedAt: j.requested_at,
         updatedAt: j.updated_at,
         needsAction: actionIds.has(j.id),
         search: `${ref} ${issue} ${place} ${pro}`.toLowerCase(),
@@ -105,6 +108,16 @@ export function tabCounts(rows: JobRow[]) {
     done: n("done"),
     late: n("late"),
     action: rows.filter((r) => r.needsAction).length,
+  };
+}
+
+/** When a job was submitted, in Baltimore time: a short date plus the time, e.g. Dec 30 and 3:24 PM. */
+export function submitted(iso: string): { date: string; time: string } {
+  const d = new Date(iso);
+  const tz = "America/New_York";
+  return {
+    date: d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: tz }),
+    time: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }),
   };
 }
 

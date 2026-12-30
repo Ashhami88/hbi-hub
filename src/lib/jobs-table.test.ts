@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ago, buildRows, chipFor, tabCounts, type TableJob } from "./jobs-table";
+import { ago, submitted, buildRows, chipFor, tabCounts, type TableJob } from "./jobs-table";
 
 const now = new Date("2026-12-29T15:00:00Z");
 const job = (o: Partial<TableJob>): TableJob => ({
   id: "j", job_no: 1001, issue: "leak", tier: "standard", status: "open", paid_at: null, total_cents: 15950,
-  updated_at: "2026-12-29T14:00:00Z", property: { name: "Sample Duplex" }, unit: { label: "Unit 1" }, pro_id: null, ...o,
+  requested_at: "2026-12-29T13:00:00Z", updated_at: "2026-12-29T14:00:00Z", property: { name: "Sample Duplex" }, unit: { label: "Unit 1" }, pro_id: null, ...o,
 });
 
 describe("jobs table", () => {
@@ -55,5 +55,11 @@ describe("jobs dashboard side panels", () => {
   it("pro status only says what jobs show", () => {
     const s = buildProStatus([{ pro_id: "p1", status: "accepted" }, { pro_id: "p2", status: "approved" }, { pro_id: null, status: "open" }], { p1: "Pat", p2: "Zed" });
     expect(s).toEqual([{ id: "p1", name: "Pat", label: "On job (1)", busy: true }, { id: "p2", name: "Zed", label: "No open jobs", busy: false }]);
+  });
+});
+
+describe("submission date", () => {
+  it("shows the date and time in Baltimore time", () => {
+    expect(submitted("2026-12-30T20:24:00Z")).toEqual({ date: "Dec 30", time: "3:24 PM" });
   });
 });

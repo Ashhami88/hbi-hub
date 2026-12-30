@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Droplet, Flame, Lock, MapPin, Search, UserCircle, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { RefNo } from "@/components/RefNo";
-import { ago, type JobRow, type JobStatusChip, type JobTab } from "@/lib/jobs-table";
+import { ago, submitted, type JobRow, type JobStatusChip, type JobTab } from "@/lib/jobs-table";
 
 const PAGE = 10;
 const issueIcon: Record<string, LucideIcon> = { leak: Droplet, no_heat: Flame, lock: Lock, electrical: Zap };
@@ -178,7 +178,7 @@ export function JobsTable({
                 <table className="w-full text-left text-[13px]">
                   <thead className="text-[11px] tracking-wider text-text-2">
                     <tr>
-                      {["JOB #", "ISSUE", "PROPERTY / UNIT", "PRO", "STATUS", "AMOUNT"].map((h) => (
+                      {["JOB #", "SUBMITTED", "ISSUE", "PROPERTY / UNIT", "PRO", "STATUS", "AMOUNT"].map((h) => (
                         <th key={h} className="px-2.5 py-2.5 font-bold">{h}</th>
                       ))}
                     </tr>
@@ -187,6 +187,7 @@ export function JobsTable({
                     {slice.map((r) => (
                       <tr key={r.id} className={`border-t border-border ${r.priority === "Urgent" && r.tab !== "done" && r.tab !== null ? "shadow-[inset_3px_0_0_var(--color-warn)]" : ""}`}>
                         <td className="px-2.5 py-3"><RefNo value={r.ref} /></td>
+                        <td className="px-2.5 py-3"><span className="flex flex-col text-[12px] leading-snug"><span className="font-bold">{submitted(r.submittedAt).date}</span><span className="text-text-2">{submitted(r.submittedAt).time}</span></span></td>
                         <td className="px-2.5 py-3"><div className="flex flex-col items-start gap-1"><IssueCell id={r.issueId} label={r.issue} /><Priority p={r.priority} /></div></td>
                         <td className="px-2.5 py-3"><Place text={r.place} /></td>
                         <td className="px-2.5 py-3"><Who name={r.pro} /></td>
@@ -218,6 +219,7 @@ export function JobsTable({
                     </div>
                     <Place text={r.place} />
                     <Who name={r.pro} />
+                    <span className="text-[12px] text-text-2">Submitted {submitted(r.submittedAt).date}, {submitted(r.submittedAt).time}</span>
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5"><Chip t={r.chip} /><Priority p={r.priority} /></span>
                       <span className="flex items-center gap-2 text-[11px] text-text-2">
