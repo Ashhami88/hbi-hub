@@ -92,7 +92,7 @@ async function Jobs() {
         <JobsTable rows={rows} counts={counts} actionCards={actionCards} />
       </div>
 
-      <aside className="grid min-w-0 gap-3.5 md:grid-cols-3 md:items-start xl:sticky xl:top-6 xl:flex xl:flex-col">
+      <aside className="grid min-w-0 gap-3.5 md:grid-cols-3 md:items-start xl:sticky xl:top-6 xl:flex xl:flex-col xl:items-stretch">
         <section className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-4">
           <span className="flex items-center gap-2 text-[16px] font-extrabold"><Activity aria-hidden size={18} className="text-accent" /> Activity Feed</span>
           {activity.length === 0 ? (
@@ -115,12 +115,12 @@ async function Jobs() {
             <span className="text-[13px] text-text-2">No pros on jobs yet.</span>
           ) : (
             pros.map((p) => (
-              <div key={p.id} className="flex items-center justify-between text-[12px]">
+              <div key={p.id} className="flex items-center justify-between gap-3 text-[12px]">
                 <span className="flex items-center gap-2">
                   <span className={`size-2 rounded-full ${p.busy ? "bg-accent" : "bg-good-text"}`} />
                   {p.name}
                 </span>
-                <span className="text-text-2">{p.label}</span>
+                <span className="shrink-0 text-text-2">{p.label}</span>
               </div>
             ))
           )}
