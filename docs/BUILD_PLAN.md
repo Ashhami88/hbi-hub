@@ -62,6 +62,11 @@ Only after the founder says yes in writing and the **ATTORNEY** items in OPEN_QU
 - Attorney sign-off list complete. Pricing and fees final.
 - **Done when:** every item in LAUNCH_CHECKLIST (create it from this phase's list) is checked by the founder.
 
+## Marketing department (Phase 1 and 2) — DONE 2026-12-30 (live; founder to check)
+- Seventh department, "Marketing". Overview (tiles, Active Campaigns, Lead Pipeline, Performance, Tasks, Content Calendar), plus Campaigns, Content Calendar and Tasks pages.
+- Only real data: rental-lead counts come from a counts-only database function; campaigns, posts and tasks are typed in by the team. Reach and leads are labeled "entered by you". Nothing posts to social media.
+- Not built yet: Media & Assets, Analytics (needs real connections), campaign photos, owner-lead tracking.
+
 ## Rules for every phase
 - Start with a short written plan and wait for approval.
 - Keep the prototype's look. Ask before changing any screen's layout.

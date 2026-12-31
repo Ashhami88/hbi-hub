@@ -36,21 +36,22 @@ export function MoneyLog({ rows }: { rows: MoneyRow[] }) {
   const [kind, setKind] = useState<"all" | Kind>("all");
   const [period, setPeriod] = useState<Period>("month");
   const [query, setQuery] = useState("");
-  const [summary, setSummary] = useState<MoneySummary | null>(null);
-  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [loaded, setLoaded] = useState<{ key: string; value: MoneySummary | null } | null>(null);
 
   const range = useMemo(() => periodRange(period), [period]);
+  const rangeKey = `${range.from}|${range.to}`;
 
   useEffect(() => {
     let current = true;
-    setSummaryLoading(true);
     void loadMoneySummary(range.from, range.to).then((result) => {
-      if (!current) return;
-      setSummary(result);
-      setSummaryLoading(false);
+      if (current) setLoaded({ key: rangeKey, value: result });
     });
     return () => { current = false; };
-  }, [range.from, range.to]);
+  }, [range.from, range.to, rangeKey]);
+
+  // Still loading while the answer on hand is for a different period.
+  const summaryLoading = loaded?.key !== rangeKey;
+  const summary = loaded?.value ?? null;
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
